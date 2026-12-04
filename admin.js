@@ -43,6 +43,7 @@ function cleanTest(x){
   if (!(x && typeof x === "object" && Number.isFinite(x.d) && (x.w === undefined || ["math","english","full"].includes(x.w)) && isInt(x.n, 1, 200) && isInt(x.s, 0, x.n))) return [null, 1];
   const o = {d: x.d, w: x.w || "math", n: x.n, s: x.s}; let issues = 0;
   if (["full","math","english","quick"].includes(x.mode)) o.mode = x.mode;
+  if (isInt(x.pt, 1, 50)) o.pt = x.pt;
   if (x.sc !== undefined) {
     if (x.sc && typeof x.sc === "object" && (x.sc.rw === undefined || isScore(x.sc.rw)) && (x.sc.m === undefined || isScore(x.sc.m)) && (x.sc.rw || x.sc.m)) o.sc = {rw: x.sc.rw, m: x.sc.m};
     else issues++;
@@ -275,7 +276,7 @@ function heatmap(days){
   return `<div><div class="sub">Активность за 8 недель</div><div class="heat">${cells.map(([d, v]) => `<i style="--a:${v ? 0.25 + 0.75 * v / max : 0}" title="${esc(d.toLocaleDateString("ru"))}: ${esc(v)}"></i>`).join("")}</div>
     <p class="muted" style="margin:6px 0 0;font-size:.82rem">Дней с занятиями: <b>${esc(active)}</b> из 56 · задач за период: <b>${esc(sum)}</b></p></div>`;
 }
-function testName(x){ return x.w === "full" ? "Полный SAT" : (x.w === "english" ? "R&W" : "Math") + (x.mode === "quick" ? " · модуль" : !x.sc ? " · модуль" : ""); }
+function testName(x){ if (x.pt) return `Пробник ${x.pt} · ${x.w === "full" ? "полный" : x.w === "english" ? "R&W" : "Math"}`; return x.w === "full" ? "Полный SAT" : (x.w === "english" ? "R&W" : "Math") + (x.mode === "quick" ? " · модуль" : !x.sc ? " · модуль" : ""); }
 function testScore(x){ return x.sc ? (x.w === "full" ? `<b>${esc(total(x))}</b> <span class="muted">(R&W ${esc(x.sc.rw)} · M ${esc(x.sc.m)})</span>` : `<b>${esc(x.sc.rw || x.sc.m)}</b>`) : `<b>${esc(x.s)}/${esc(x.n)}</b>`; }
 function detail(u){
   const block = w => `<div><div class="sub"><span class="dot" style="background:var(${w === "math" ? "--math" : "--eng"})"></span>${w === "math" ? "Math" : "English"} · по разделам</div>
