@@ -315,6 +315,7 @@ details[open] .fs-caret{transform:rotate(180deg)}
 }
 @media (prefers-reduced-motion:no-preference){ .choice,.chip,.btn{transition:background-color .12s,border-color .12s} }
 /* ---- Refinement layer: restraint over decoration ---- */
+html,body{overflow-x:clip}
 html{accent-color:var(--accent);scrollbar-color:var(--line) transparent;-webkit-tap-highlight-color:transparent}
 ::selection{background:color-mix(in srgb,var(--accent) 24%,transparent);color:inherit}
 input,textarea{caret-color:var(--accent)}
@@ -420,6 +421,8 @@ svg.fig .bar{fill:var(--accent);opacity:.75}
 (function(){
 "use strict";
 const Q = window.QUESTIONS;
+/* Clickjacking guard: GitHub Pages cannot send frame-ancestors, so the hosted build refuses to run inside another site's frame. */
+if (window.FIREBASE_CONFIG && window.top !== window.self) { document.body.innerHTML = '<p style="padding:24px;font:16px system-ui">Откройте сайт в отдельной вкладке: <a href="' + location.href.replace(/"/g, "") + '" target="_top">' + location.host + '</a></p>'; throw new Error("framed"); }
 /* Practice-test items (q.pt) are reserved for their fixed tests and kept out of practice, random tests and stats. */
 const POOL = Q.filter(q => !q.pt);
 const byId = new Map(Q.map(q => [q.id, q]));
@@ -442,7 +445,7 @@ const I18N = {
     showExp:"Показать разбор", explanation:"Разбор", correct:"Верно!", incorrect:"Неверно.", correctIs:"Правильный ответ:",
     gridHint:"Введите число: целое, дробь (3/4) или десятичную (0.75).", gridPh:"Ваш ответ", invalid:"Введите число, например 12, -3/4 или 0.75.",
     solvedOk:"решена верно", solvedBad:"была ошибка", emptyTitle:"Нет задач с такими фильтрами", emptyText:"Сбросьте часть фильтров или выберите «Все».",
-    reset:"Сбросить фильтры", desmos:"Калькулятор Desmos ↗", keys:"Клавиши: 1–4 или A–D — выбор, Enter — проверить, → — дальше.",
+    reset:"Сбросить фильтры", desmos:"Калькулятор Desmos ↗", keys:"Клавиши: 1–4 или A–D — выбор, Enter — проверить, стрелка вправо — дальше.",
     grid:"Ввод ответа", mc:"Выбор ответа",
     testTitle:"Пробный модуль SAT Math", testIntro:"22 задачи за 35 минут — как один модуль цифрового SAT. Задачи подбираются случайно из всех четырёх разделов в пропорции экзамена: 8 алгебра, 8 продвинутая математика, 3 анализ данных, 3 геометрия. Ответы проверяются только после завершения.",
     qs:"задачи", min:"минут", sections:"раздела", start:"Начать тест", finish:"Завершить тест", confirmFinish:n=>`Без ответа: ${n}. Завершить?`, yesFinish:"Да, завершить", cancel:"Продолжить решать",
@@ -462,7 +465,7 @@ const I18N = {
     showExp:"Show explanation", explanation:"Explanation", correct:"Correct!", incorrect:"Not quite.", correctIs:"Correct answer:",
     gridHint:"Enter a number: integer, fraction (3/4), or decimal (0.75).", gridPh:"Your answer", invalid:"Enter a number, e.g. 12, -3/4 or 0.75.",
     solvedOk:"solved correctly", solvedBad:"missed before", emptyTitle:"No questions match these filters", emptyText:"Clear some filters or pick “All”.",
-    reset:"Clear filters", desmos:"Desmos calculator ↗", keys:"Keys: 1–4 or A–D to choose, Enter to check, → for next.",
+    reset:"Clear filters", desmos:"Desmos calculator ↗", keys:"Keys: 1–4 or A–D to choose, Enter to check, right arrow for next.",
     grid:"Student-produced response", mc:"Multiple choice",
     testTitle:"SAT Math practice module", testIntro:"22 questions in 35 minutes, like one module of the digital SAT. Questions are drawn at random from all four domains in the exam's proportions: 8 Algebra, 8 Advanced Math, 3 Data Analysis, 3 Geometry. Answers are scored when you finish.",
     qs:"questions", min:"minutes", sections:"domains", start:"Start test", finish:"Finish test", confirmFinish:n=>`${n} unanswered. Finish anyway?`, yesFinish:"Yes, finish", cancel:"Keep working",
@@ -835,7 +838,7 @@ function renderSheet(){
       <span class="count muted">${t("question")} ${P.idx+1} ${t("of")} ${P.list.length}</span>
       <button class="btn" id="prev" ${P.idx === 0 ? "disabled" : ""}>${ICON.left} ${t("prev")}</button>
       <button class="btn" id="rand">${t("random")}</button>
-      <button class="btn accent" id="next">${t("next")} →</button>
+      <button class="btn accent" id="next">${t("next")}</button>
     </div>
     ${exp}
     <div class="hint muted keys">${t("keys")}</div>
@@ -843,7 +846,7 @@ function renderSheet(){
       <button class="mb icon" id="m-prev" type="button" aria-label="${t("prev")}" ${P.idx === 0 ? "disabled" : ""}>${ICON.left}</button>
       <button class="mb icon" id="m-rand" type="button" aria-label="${t("random")}">⤮</button>
       <button class="mb ${P.checked || P.showExp ? "on" : ""}" id="m-exp" type="button">${t("explanation")}</button>
-      <button class="mb main ${P.checked ? "" : "check"}" id="m-main" type="button" ${!P.checked && q.type === "mc" && P.picked === null ? "disabled" : ""}>${P.checked ? t("next") + " →" : t("check")}</button>
+      <button class="mb main ${P.checked ? "" : "check"}" id="m-main" type="button" ${!P.checked && q.type === "mc" && P.picked === null ? "disabled" : ""}>${P.checked ? t("next") : t("check")}</button>
     </div>`;
   math(sh);
   sh.querySelectorAll(".choice").forEach(b => b.addEventListener("click", () => { P.picked = +b.dataset.c; renderSheet(); }));
@@ -1047,7 +1050,7 @@ function render2(){ if (!document.getElementById("view-test").hidden) renderTest
 function modeCard(mode){
   const en = S.world === "english";
   const info = {
-    full:[tr("Полный SAT","Full SAT"), tr("Reading & Writing: 2 модуля × 27 вопросов по 32 мин → перерыв 10 мин → Math: 2 модуля × 22 вопроса по 35 мин. Итог 400–1600.","Reading & Writing: 2 modules × 27 questions, 32 min each → 10-min break → Math: 2 modules × 22 questions, 35 min each. Total 400–1600."), "2:14"],
+    full:[tr("Полный SAT","Full SAT"), tr("Reading & Writing: 2 модуля × 27 вопросов по 32 мин, перерыв 10 мин, затем Math: 2 модуля × 22 вопроса по 35 мин. Итог 400–1600.","Reading & Writing: 2 modules × 27 questions, 32 min each, a 10-minute break, then Math: 2 modules × 22 questions, 35 min each. Total 400–1600."), "2:14"],
     english:[tr("Только Reading & Writing","Reading & Writing only"), tr("2 модуля × 27 вопросов по 32 минуты. Второй модуль сложнее или легче — по результату первого. Балл 200–800.","2 modules × 27 questions, 32 minutes each. Module 2 is harder or easier depending on module 1. Score 200–800."), "1:04"],
     math:[tr("Только Math","Math only"), tr("2 модуля × 22 вопроса по 35 минут, Desmos разрешён. Второй модуль адаптивный. Балл 200–800.","2 modules × 22 questions, 35 minutes each, Desmos allowed. Module 2 is adaptive. Score 200–800."), "1:10"],
     quick:[tr("Быстрый модуль","Quick module"), tr(`Один модуль ${en ? "R&W: 27 вопросов за 32 минуты" : "Math: 22 вопроса за 35 минут"} — для короткой тренировки.`, `One ${en ? "R&W module: 27 questions in 32 minutes" : "Math module: 22 questions in 35 minutes"} for a short session.`), en ? "0:32" : "0:35"]
@@ -1093,12 +1096,12 @@ function renderTest(){
   }
   if (T.phase === "done") return renderReview(el, T.rec, true);
   const m = curMod(), sec = SEC[m.w];
-  const head = `${sec.name}${T.mode === "quick" ? "" : ` · ${tr("Модуль","Module")} ${m.k + 1}`}`;
+  const head = `${sec.name}${T.mode === "quick" ? "" : `, ${tr("модуль","module")} ${m.k + 1}`}`;
   if (T.phase === "between") {
     el.innerHTML = `<div class="panel intro">${T.timeUp ? `<p class="verdict no" style="margin:0">${t("timeUp").split("—")[0]}</p>` : ""}
       <span class="label">${esc(sec.name)}</span><h1>${tr("Модуль 1 завершён","Module 1 complete")}</h1>
       <p class="muted" style="margin:0">${T.pt ? tr("Вернуться к модулю 1 нельзя — как на настоящем экзамене. Таймер модуля 2 начнётся, когда вы нажмёте кнопку.","You can't return to module 1, just like the real exam. Module 2's timer starts when you press the button.") : tr("Вернуться к модулю 1 нельзя — как на настоящем экзамене. Модуль 2 подбирается по вашим ответам. Таймер начнётся, когда вы нажмёте кнопку.","You can't return to module 1, just like the real exam. Module 2 is chosen based on your answers. Its timer starts when you press the button.")}</p>
-      <div class="actions"><button class="btn primary" id="go-m2">${tr("Начать модуль 2","Start module 2")} →</button><button class="btn" id="t-exit" type="button">${tr("Выйти","Exit")}</button></div></div>`;
+      <div class="actions"><button class="btn primary" id="go-m2">${tr("Начать модуль 2","Start module 2")}</button><button class="btn" id="t-exit" type="button">${tr("Выйти","Exit")}</button></div></div>`;
     bindExit(el);
     el.querySelector("#go-m2").addEventListener("click", startModule2);
     return;
@@ -1107,7 +1110,7 @@ function renderTest(){
     el.innerHTML = `<div class="panel intro"><span class="label">${tr("Перерыв","Break")}</span><h1>${tr("Перерыв 10 минут","10-minute break")}</h1>
       <p class="muted" style="margin:0">${tr(`Раздел Reading and Writing завершён. Дальше — Math: 2 модуля по ${T.pt ? "27 вопросов" : "22 вопроса"}. Можно продолжить раньше.`, `Reading and Writing is done. Next: Math, 2 modules of ${T.pt ? 27 : 22} questions. You can resume early.`)}</p>
       <div class="timer big" id="timer">${fmtTime(T.breakEnd - Date.now())}</div>
-      <div class="actions"><button class="btn primary" id="end-break">${tr("Продолжить к Math","Resume: Math")} →</button><button class="btn" id="t-exit" type="button">${tr("Выйти","Exit")}</button></div></div>`;
+      <div class="actions"><button class="btn primary" id="end-break">${tr("Продолжить к Math","Resume: Math")}</button><button class="btn" id="t-exit" type="button">${tr("Выйти","Exit")}</button></div></div>`;
     bindExit(el);
     el.querySelector("#end-break").addEventListener("click", endBreak);
     return;
@@ -1131,11 +1134,11 @@ function renderTest(){
     <div class="actions"><button class="btn" id="t-prev" ${T.cur === 0 ? "disabled" : ""}>${ICON.left} ${t("prev")}</button>
       <button class="btn" id="t-flag">${m.flags[id] ? t("unflag") : t("flag")}</button><span class="spacer"></span>
       ${m.w === "math" ? `<a class="ext" href="https://www.desmos.com/calculator" target="_blank" rel="noopener">${t("desmos")}</a>` : ""}
-      <button class="btn accent" id="t-next" ${last ? "disabled" : ""}>${t("next")} →</button></div>
+      <button class="btn accent" id="t-next" ${last ? "disabled" : ""}>${t("next")}</button></div>
     <div class="mbar" role="toolbar">
       <button class="mb icon" id="tm-prev" type="button" aria-label="${t("prev")}" ${T.cur === 0 ? "disabled" : ""}>${ICON.left}</button>
       <button class="mb ${m.flags[id] ? "on" : ""}" id="tm-flag" type="button">${ICON.flag} ${m.flags[id] ? t("unflag") : t("flag")}</button>
-      <button class="mb main" id="tm-next" type="button">${last ? t("finish") : t("next") + " →"}</button>
+      <button class="mb main" id="tm-next" type="button">${last ? t("finish") : t("next")}</button>
     </div></div>`;
   math(el);
   const goto = n => { stamp(); T.cur = n; T.confirm = false; saveRun(); renderTest(); };
@@ -1243,7 +1246,7 @@ function historyPanel(){
   return `<div class="panel"><h2 style="font-size:1.1rem">${tr("История тестов","Test history")}</h2><div class="hist">${list.map(([x, i]) => `<button data-hist="${i}" type="button">
     <span><b>${esc(modeName(x))}</b> <span class="muted">· ${esc(new Date(x.d).toLocaleDateString(S.lang === "ru" ? "ru" : "en"))}</span></span>
     <span class="hs">${x.sc ? (x.w === "full" ? totalScore(x) : (x.sc.rw || x.sc.m)) : `${x.s}/${x.n}`}</span>
-    <small>${x.sc && x.w === "full" ? `R&W ${x.sc.rw} · Math ${x.sc.m} · ` : ""}${tr("верно","correct")} ${x.s}/${x.n}${Array.isArray(x.q) ? " · " + tr("открыть разбор →","open review →") : ""}</small></button>`).join("")}</div></div>`;
+    <small>${x.sc && x.w === "full" ? `R&W ${x.sc.rw} · Math ${x.sc.m} · ` : ""}${tr("верно","correct")} ${x.s}/${x.n}${Array.isArray(x.q) ? " · " + tr("открыть разбор","open review") : ""}</small></button>`).join("")}</div></div>`;
 }
 const OFFICIAL = [
   ["https://bluebook.collegeboard.org/", "Bluebook", ["Официальное приложение College Board: полные адаптивные пробные SAT, как на экзамене.", "College Board's official app with full adaptive practice SATs, exactly like test day."]],
@@ -1284,7 +1287,7 @@ function renderProgress(){
       <div class="legend"><span style="--c:var(--good)">${t("legendOk")}</span><span style="--c:var(--bad)">${t("legendBad")}</span></div></div>
       <div>${worldDomains().map(d => { const s = dstat[d]; return `<div class="drow"><span>${esc(domName(d))}</span><div class="meter"><i class="g" style="width:${100*s.c/s.n}%"></i><i class="r" style="width:${100*(s.d-s.c)/s.n}%"></i></div><span class="num">${s.d}/${s.n} ${t("attempted")}</span></div>`; }).join("")}</div></div>
     <div class="panel"><h2 style="font-size:1.1rem">${t("topics")}</h2><div class="tablewrap"><table class="topics"><thead><tr><th>${t("topic")}</th><th>${t("attempted")}</th><th>${t("accuracy")}</th><th></th></tr></thead><tbody>
-      ${Object.keys(TOPICS).filter(k => tstat[k]).map(k => { const s = tstat[k]; return `<tr><td>${esc(topicName(k))}<div class="muted" style="font-size:.78rem">${esc(domName(TOPIC_DOMAIN[k]))}</div></td><td class="n">${s.d}/${s.n}</td><td class="n" style="color:${s.d ? (s.c/s.d >= .8 ? "var(--good)" : s.c/s.d < .6 ? "var(--bad)" : "inherit") : "inherit"}">${s.d ? Math.round(100*s.c/s.d) + "%" : "—"}</td><td><button data-topic="${k}">${t("practiceTopic")} →</button></td></tr>`; }).join("")}
+      ${Object.keys(TOPICS).filter(k => tstat[k]).map(k => { const s = tstat[k]; return `<tr><td>${esc(topicName(k))}<div class="muted" style="font-size:.78rem">${esc(domName(TOPIC_DOMAIN[k]))}</div></td><td class="n">${s.d}/${s.n}</td><td class="n" style="color:${s.d ? (s.c/s.d >= .8 ? "var(--good)" : s.c/s.d < .6 ? "var(--bad)" : "inherit") : "inherit"}">${s.d ? Math.round(100*s.c/s.d) + "%" : "—"}</td><td><button data-topic="${k}">${t("practiceTopic")}</button></td></tr>`; }).join("")}
     </tbody></table></div></div>
     <div class="inline-confirm">${confirmReset ? `<span>${t("resetConfirm")}</span><button class="btn primary" id="yes-reset">${t("yesReset")}</button><button class="btn" id="no-reset">${S.lang === "ru" ? "Отмена" : "Cancel"}</button>` : `<button class="btn" id="reset-prog">${t("resetProg")}</button>`}<span class="muted hint">${t("progNote")}</span></div>
     ${officialPanel()}

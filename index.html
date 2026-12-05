@@ -11,6 +11,7 @@
 <meta name="color-scheme" content="light dark">
 <script>
 /* Old links to the trainer (/#practice, /#test, /#progress) keep working. */
+if (window.top !== window.self) { try { window.top.location = window.location.href; } catch (e) {} }
 (function(){ var h = location.hash; if (/^#(practice|test|progress)$/.test(h)) location.replace("app.html" + h); })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -164,6 +165,11 @@ header{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
 .mode h3{font-size:1.05rem} .mode p{margin-top:4px}
 @media (max-width:920px){ .split{grid-template-columns:minmax(0,1fr);gap:24px} .split .sh{position:static} .modes{grid-template-columns:minmax(0,1fr)} .mode:nth-child(even){padding-left:0;border-left:0} }
 @media (max-width:600px){ .mode{grid-template-columns:minmax(0,1fr)} .mode .time{grid-row:auto} }
+
+/* hallmark floor: horizontal overflow, reduced motion, single-weight heads */
+html,body{overflow-x:clip}
+.score span{display:block}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -180,14 +186,14 @@ header{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
 <main id="main">
   <div class="wrap hero">
     <div>
-      <h1>Готовься к SAT так, будто это <em>уже экзамен</em></h1>
+      <h1>Готовься к SAT так, будто это уже экзамен</h1>
       <p class="lead">2 650 задач с разборами на русском и английском, адаптивные тесты с баллом 200–800 и полноразмерные пробники в формате настоящего SAT.</p>
-      <div class="cta"><a class="btn primary" href="app.html#practice">Начать решать →</a><a class="btn" href="app.html#test">Пройти пробник</a></div>
-      <p class="facts">Бесплатно · без регистрации · разборы на русском и английском</p>
+      <div class="cta"><a class="btn primary" href="app.html#practice">Начать решать</a><a class="btn" href="app.html#test">Пройти пробник</a></div>
+      <p class="facts">Бесплатно и без регистрации. Разборы на русском и английском.</p>
     </div>
     <div class="visual" aria-hidden="true">
       <div class="qcard">
-        <div class="qhead"><span class="n">14 / 27</span><span>Reading and Writing · Модуль 2</span><span class="t">18:42</span></div>
+        <div class="qhead"><span class="n">14 / 27</span><span>Reading and Writing, модуль 2</span><span class="t">18:42</span></div>
         <p class="qtext">Far from being a <u>peripheral</u> figure in the movement, the printer financed dozens of pamphlets and hosted many of its key meetings in his shop.</p>
         <p class="qstem">As used in the text, what does “peripheral” most nearly mean?</p>
         <div class="opt"><b>A</b>widely admired</div>
@@ -195,7 +201,7 @@ header{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
         <div class="opt"><b>C</b>openly controversial</div>
         <div class="opt"><b>D</b>newly arrived</div>
       </div>
-      <div class="score"><small>Итоговый балл</small><strong>1420</strong><span>R&amp;W 700 · Math 720</span></div>
+      <div class="score"><small>Пример результата</small><strong>1420</strong><span>Reading and Writing 700</span><span>Math 720</span></div>
     </div>
   </div>
 
@@ -240,7 +246,7 @@ header{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
         </ul>
       </div>
       <div class="chart" aria-hidden="true">
-        <small>Балл ученика по попыткам</small>
+        <small>Пример: балл ученика по попыткам</small>
         <svg viewBox="0 0 420 170">
           <line class="gl" x1="30" x2="410" y1="20" y2="20"/><line class="gl" x1="30" x2="410" y1="70" y2="70"/><line class="gl" x1="30" x2="410" y1="120" y2="120"/>
           <text class="tx" x="24" y="24" text-anchor="end">1600</text><text class="tx" x="24" y="74" text-anchor="end">1200</text><text class="tx" x="24" y="124" text-anchor="end">800</text>
@@ -267,7 +273,7 @@ header{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
   <div class="wrap final">
     <h2>Узнайте свой балл сегодня</h2>
     <p>Первый результат — через 35 минут.</p>
-    <div class="cta"><a class="btn primary" href="app.html#test">Пройти тест →</a><a class="btn" href="app.html#practice">Просто порешать</a></div>
+    <div class="cta"><a class="btn primary" href="app.html#test">Пройти тест</a><a class="btn" href="app.html#practice">Просто порешать</a></div>
   </div>
 </main>
 
