@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com; frame-src https://sat-math-1000.firebaseapp.com https://accounts.google.com https://apis.google.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>SAT Prep · Админка</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%231c1917%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2238%22%20text-anchor%3D%22middle%22%20font-family%3D%22Inter%2CArial%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2225%22%20fill%3D%22%23fafaf9%22%20letter-spacing%3D%22-1%22%3E1600%3C/text%3E%3Crect%20x%3D%2212%22%20y%3D%2245%22%20width%3D%2240%22%20height%3D%225%22%20rx%3D%222.5%22%20fill%3D%22%233b82f6%22/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%231d4ed8%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M16.5%2020.5%2023.5%2015.5V40%22/%3E%3Cpath%20d%3D%22M46%2016.5C38.5%2016%2032.5%2021%2032.5%2032%22/%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2232.5%22%20r%3D%227.5%22/%3E%3C/g%3E%3Crect%20x%3D%2214%22%20y%3D%2246.5%22%20width%3D%2236%22%20height%3D%225%22%20rx%3D%222.5%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@500;700&display=swap">
 <link rel="stylesheet" href="admin-katex.css">
@@ -66,7 +66,7 @@ ul.plain{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;g
 .empty{padding:28px;text-align:center;color:var(--muted)}
 .demo-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--soft);border:1.5px dashed var(--accent);border-radius:12px;padding:10px 14px;font-size:.9rem}
 .demo-bar b{font-family:var(--f-display)}
-.logo-mark{width:54px;height:29px;display:block} .lm-num{font:700 21px var(--f-body);fill:var(--ink);letter-spacing:-.04em} .lm-bar{fill:var(--accent)}
+.logo-mark{width:28px;height:28px;display:block;flex:none} .lm-num{font:700 21px var(--f-body);fill:var(--ink);letter-spacing:-.04em} .lm-bar{fill:var(--accent)}
 .logo-word{display:flex;flex-direction:column;line-height:1;font-size:.78rem;font-family:var(--f-body)} .logo-word b{font-weight:600} .logo-word span{color:var(--muted);font-weight:500}
 .tiles.sm{margin:4px 0 16px}.tiles.sm .tile b{font-size:1.5rem}.tile small{display:block;font-size:.78rem}
 .drow.sm{font-size:.8rem;color:var(--muted);padding:4px 0}
@@ -102,7 +102,7 @@ svg.fig .t{fill:var(--ink);font:11px var(--f-body)}svg.fig .t.L{font-size:14px;f
 </head>
 <body>
 <header><div class="wrap bar">
-  <div class="brand"><svg class="logo-mark" viewBox="0 0 64 34" aria-hidden="true"><text x="0" y="22" class="lm-num">1600</text><rect x="1" y="27" width="56" height="4" rx="2" class="lm-bar"/></svg><span class="logo-word"><b>sat</b><span>prep</span></span> <span class="badge">ADMIN</span></div>
+  <div class="brand"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#1d4ed8"/><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 20.5 23.5 15.5V40"/><path d="M46 16.5C38.5 16 32.5 21 32.5 32"/><circle cx="40" cy="32.5" r="7.5"/></g><rect x="14" y="46.5" width="36" height="5" rx="2.5" fill="#fff"/></svg><span class="logo-word"><b>sat</b><span>prep</span></span> <span class="badge">ADMIN</span></div>
   <span id="who" class="muted"></span>
   <button class="btn" id="sign-out" hidden>Выйти</button>
 </div></header>
