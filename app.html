@@ -326,7 +326,6 @@ html.focus .sheet,html.focus .panel{border-color:transparent;background:transpar
 #focus-exit{position:fixed;top:12px;right:max(12px,env(safe-area-inset-right,0px));z-index:30;background:var(--card)}
 #focus-exit[hidden]{display:none}
 .focus-btn{margin-left:auto}
-.qhead .focus-btn{margin-left:auto}
 
 /* segmented controls: one sliding thumb per group instead of per-item fills */
 .seg-track{position:relative;isolation:isolate}
@@ -969,7 +968,7 @@ function check(){
 }
 document.addEventListener("keydown", e => {
   if (document.getElementById("view-practice").hidden) return;
-  if (e.target.matches("input, select, textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.matches("input, select, textarea, [data-focus]") || e.metaKey || e.ctrlKey || e.altKey) return;
   const q = P.list[P.idx]; if (!q) return;
   const k = e.key.toUpperCase();
   if (q.type === "mc" && !P.checked) {
