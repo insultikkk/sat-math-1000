@@ -170,6 +170,19 @@ header{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
 html,body{overflow-x:clip}
 .score span{display:block}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* Interactive hover button, adapted from Magic UI's InteractiveHoverButton (21st.dev, MIT): a dot grows to fill, the label swaps. Transform and opacity only. */
+.ihb{position:relative;overflow:hidden;isolation:isolate;padding:12px 22px 12px 34px;border:1px solid var(--ink);background:var(--card)}
+.ihb-t{display:inline-block;transition:transform .3s cubic-bezier(.2,0,0,1),opacity .3s}
+.ihb-h{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--on-accent);opacity:0;transform:translateX(48px);transition:transform .3s cubic-bezier(.2,0,0,1),opacity .3s;z-index:1}
+.ihb-h svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ihb-dot{position:absolute;left:16px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--accent);transition:transform .45s cubic-bezier(.2,0,0,1);z-index:-1}
+.ihb:hover,.ihb:focus-visible{border-color:var(--accent)}
+.ihb:hover .ihb-t,.ihb:focus-visible .ihb-t{transform:translateX(48px);opacity:0}
+.ihb:hover .ihb-h,.ihb:focus-visible .ihb-h{transform:none;opacity:1}
+.ihb:hover .ihb-dot,.ihb:focus-visible .ihb-dot{transform:scale(60)}
+@media (hover:none){ .ihb{background:var(--accent);border-color:var(--accent);color:var(--on-accent);padding-left:22px} .ihb-dot{display:none} }
+@media (prefers-reduced-motion:reduce){ .ihb-t,.ihb-h,.ihb-dot{transition:none} }
 </style>
 </head>
 <body>
@@ -188,7 +201,7 @@ html,body{overflow-x:clip}
     <div>
       <h1>Готовься к SAT так, будто это уже экзамен</h1>
       <p class="lead">2 650 задач с разборами на русском и английском, адаптивные тесты с баллом 200–800 и полноразмерные пробники в формате настоящего SAT.</p>
-      <div class="cta"><a class="btn primary" href="app.html#practice">Начать решать</a><a class="btn" href="app.html#test">Пройти пробник</a></div>
+      <div class="cta"><a class="btn ihb" href="app.html#practice"><span class="ihb-t">Начать решать</span><span class="ihb-h" aria-hidden="true">Начать решать<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><i class="ihb-dot" aria-hidden="true"></i></a><a class="btn" href="app.html#test">Пройти пробник</a></div>
       <p class="facts">Бесплатно и без регистрации. Разборы на русском и английском.</p>
     </div>
     <div class="visual" aria-hidden="true">
@@ -273,7 +286,7 @@ html,body{overflow-x:clip}
   <div class="wrap final">
     <h2>Узнайте свой балл сегодня</h2>
     <p>Первый результат — через 35 минут.</p>
-    <div class="cta"><a class="btn primary" href="app.html#test">Пройти тест</a><a class="btn" href="app.html#practice">Просто порешать</a></div>
+    <div class="cta"><a class="btn ihb" href="app.html#test"><span class="ihb-t">Пройти тест</span><span class="ihb-h" aria-hidden="true">Пройти тест<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><i class="ihb-dot" aria-hidden="true"></i></a><a class="btn" href="app.html#practice">Просто порешать</a></div>
   </div>
 </main>
 

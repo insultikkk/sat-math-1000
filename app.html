@@ -315,6 +315,21 @@ details[open] .fs-caret{transform:rotate(180deg)}
 }
 @media (prefers-reduced-motion:no-preference){ .choice,.chip,.btn{transition:background-color .12s,border-color .12s} }
 /* ---- Refinement layer: restraint over decoration ---- */
+/* segmented controls: one sliding thumb per group instead of per-item fills */
+.seg-track{position:relative;isolation:isolate}
+.seg-track::before{content:"";position:absolute;z-index:-1;left:0;top:0;width:var(--w,0);height:var(--h,0);transform:translate(var(--x,0),var(--y,0));
+  border-radius:7px;background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.08),0 0 0 1px var(--line);opacity:0;transition:transform .35s cubic-bezier(.2,0,0,1),opacity .2s}
+.seg-track[data-ready]::before{opacity:1}
+.seg-track>*{position:relative}
+.world-btn[aria-pressed="true"]{background:transparent!important;box-shadow:none!important;color:var(--ink)}
+.seg{background:var(--soft);border:0;padding:3px;border-radius:9px}
+.seg button{border-radius:7px}
+.seg button[aria-pressed="true"]{background:transparent;color:var(--ink)}
+nav.tabs a[aria-current="page"]{background:transparent!important;box-shadow:none!important;color:var(--ink)}
+nav.tabs.seg-track::before{background:var(--soft);box-shadow:none}
+@media (max-width:640px){ nav.tabs.seg-track::before{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)} }
+@media (prefers-reduced-motion:reduce){ .seg-track::before{transition:none} }
+
 html,body{overflow-x:clip}
 html{accent-color:var(--accent);scrollbar-color:var(--line) transparent;-webkit-tap-highlight-color:transparent}
 ::selection{background:color-mix(in srgb,var(--accent) 24%,transparent);color:inherit}
@@ -387,16 +402,16 @@ svg.fig .bar{fill:var(--accent);opacity:.75}
 </head><body>
 <header><div class="wrap bar">
   <a class="brand" href="./" aria-label="SAT Prep — на главную" style="text-decoration:none;color:inherit"><svg class="logo-mark" viewBox="0 0 64 34" aria-hidden="true"><text x="0" y="22" class="lm-num">1600</text><rect x="1" y="27" width="56" height="4" rx="2" class="lm-bar"/></svg><span class="logo-word"><b>sat</b><span>prep</span></span><span id="brand-name" class="sr-only">SAT Prep</span></a>
-  <div class="worlds" role="group" aria-label="Subject">
+  <div class="worlds seg-track" role="group" aria-label="Subject">
     <button class="world-btn" id="world-math" data-world="math" aria-pressed="true" type="button">Math</button>
     <button class="world-btn" id="world-english" data-world="english" aria-pressed="false" type="button">English</button>
   </div>
-  <nav class="tabs" aria-label="Sections">
+  <nav class="tabs seg-track" aria-label="Sections">
     <a href="#practice" data-route="practice" data-i="tabPractice">Практика</a>
     <a href="#test" data-route="test" data-i="tabTest">Тест</a>
     <a href="#progress" data-route="progress" data-i="tabProgress">Прогресс</a>
   </nav>
-  <div class="seg" role="group" aria-label="Language">
+  <div class="seg seg-track" role="group" aria-label="Language">
     <button id="lang-ru" data-lang="ru" aria-pressed="true">RU</button>
     <button id="lang-en" data-lang="en" aria-pressed="false">EN</button>
   </div>
@@ -692,6 +707,7 @@ function gridCorrect(q, p){
 /* ---------- routing ---------- */
 const views = ["practice","test","progress"];
 function route(){
+  requestAnimationFrame(slideThumbs);
   let r = (location.hash || "").slice(1);
   if (!views.includes(r)) r = "practice";
   views.forEach(v => document.getElementById("view-"+v).hidden = v !== r);
@@ -751,13 +767,29 @@ function confirmLeave(onLeave){
      {label: tr("Остаться","Stay"), cls: "primary", cancel: true}]);
 }
 
+/* Sliding thumb under the active option, adapted from Halaska UI's SegmentedControl (21st.dev, MIT): moves with transform only. */
+function slideThumbs(){
+  document.querySelectorAll(".seg-track").forEach(tr => {
+    const a = tr.querySelector('[aria-pressed="true"],[aria-current="page"]'); if (!a || !a.offsetWidth) return;
+    tr.style.setProperty("--x", a.offsetLeft + "px"); tr.style.setProperty("--y", a.offsetTop + "px");
+    tr.style.setProperty("--w", a.offsetWidth + "px"); tr.style.setProperty("--h", a.offsetHeight + "px");
+    tr.dataset.ready = "";
+  });
+}
+addEventListener("resize", slideThumbs);
+if (document.fonts) document.fonts.ready.then(slideThumbs);
+document.querySelectorAll(".worlds, .seg").forEach(g => g.addEventListener("keydown", e => {
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  const b = [...g.querySelectorAll("button")], i = b.indexOf(document.activeElement); if (i < 0) return;
+  e.preventDefault(); const n = b[(i + (e.key === "ArrowRight" ? 1 : b.length - 1)) % b.length]; n.focus(); n.click();
+}));
 function setLang(l){
   S.lang = l; save();
   document.documentElement.lang = l;
   document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
   document.querySelectorAll("[data-i]").forEach(el => el.textContent = t(el.dataset.i));
   setSync(C.state);
-  route();
+  route(); slideThumbs();
 }
 document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
 
@@ -1345,6 +1377,7 @@ function offerTransfer(){
 function applyWorld(w){
   document.documentElement.dataset.world = w;
   document.querySelectorAll(".world-btn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.world === w)));
+  slideThumbs();
   
   document.title = WORLD[w].title;
 }
