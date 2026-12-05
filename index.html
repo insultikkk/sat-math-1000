@@ -200,10 +200,28 @@ footer a{color:var(--muted);text-decoration:none} footer a:hover{color:var(--ink
 .btn{white-space:nowrap}
 @media (max-width:600px){ .visual{display:none} main .hero{padding-block:24px} .cta{flex-direction:column} .cta .btn{width:100%} }
 @media (max-height:720px){ main .hero{padding-block:24px 32px} .hero h1{font-size:clamp(2rem,4vw,2.9rem)} }
+
+/* answer-sheet backdrop: crisp at the edges, dissolving behind the content */
+.sheet-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg,#000 0,rgba(0,0,0,.85) 14%,transparent 34%,transparent 66%,rgba(0,0,0,.85) 86%,#000 100%);
+  mask-image:linear-gradient(90deg,#000 0,rgba(0,0,0,.85) 14%,transparent 34%,transparent 66%,rgba(0,0,0,.85) 86%,#000 100%)}
+.sb-c{fill:none;stroke:var(--line);stroke-width:1.3}
+.sb-c.on{fill:var(--accent);stroke:var(--accent);opacity:.55}
+.sb-l{font:600 8.5px var(--sans);fill:var(--faint);opacity:.55}
+.sb-n{font:500 10px var(--sans);fill:var(--faint);opacity:.6;font-variant-numeric:tabular-nums}
+.sheet-bg.play .sb-c.on{animation:fill-in .5s cubic-bezier(.2,0,0,1) both;animation-delay:var(--d)}
+@keyframes fill-in{from{opacity:0;transform:scale(.4)}to{opacity:.55;transform:none}}
+.sb-c.on{transform-box:fill-box;transform-origin:center}
+body{background:var(--bg)} main,header,footer{position:relative;z-index:0}
+header{background:color-mix(in srgb,var(--bg) 92%,transparent)}
+footer{background:var(--bg)}
+.qcard{background:var(--card)}
+@media (max-width:900px){ .sheet-bg{-webkit-mask-image:linear-gradient(180deg,transparent 0,transparent 55%,rgba(0,0,0,.6) 100%);mask-image:linear-gradient(180deg,transparent 0,transparent 55%,rgba(0,0,0,.6) 100%)} }
 </style>
 </head>
 <body>
 <a class="skip" href="#main">К содержанию</a>
+<svg class="sheet-bg" id="sheet-bg" aria-hidden="true" focusable="false"></svg>
 <header><div class="wrap bar">
   <a class="brand" href="./" aria-label="SAT Prep — на главную">
     <svg viewBox="0 0 64 34" aria-hidden="true"><text x="0" y="22" class="lm-num">1600</text><rect x="1" y="27" width="56" height="4" rx="2" class="lm-bar"/></svg>
@@ -237,5 +255,32 @@ footer a{color:var(--muted);text-decoration:none} footer a:hover{color:var(--ink
 </main>
 
 <footer><div class="wrap"><span>SAT® — товарный знак College Board, который не связан с этим сайтом.</span><a href="app.html#test">Тесты</a></div></footer>
+<script>
+/* Full-bleed answer-sheet backdrop: numbered rows of A-D bubbles, one filled per row, drawn to fit the viewport. */
+(function(){
+  var svg = document.getElementById("sheet-bg"); if (!svg) return;
+  var NS = "http://www.w3.org/2000/svg", COL = 168, ROW = 36, still = matchMedia("(prefers-reduced-motion: reduce)").matches, drawn = 0;
+  function rnd(i){ var x = Math.sin(i * 9301 + 49297) * 233280; return x - Math.floor(x); }
+  function draw(){
+    var w = innerWidth, h = Math.max(innerHeight, document.documentElement.scrollHeight);
+    if (Math.abs(w - drawn) < 40 && svg.childNodes.length) return; drawn = w;
+    var cols = Math.ceil(w / COL) + 1, rows = Math.ceil(h / ROW) + 1, out = [];
+    svg.setAttribute("viewBox", "0 0 " + w + " " + h); svg.setAttribute("width", w); svg.setAttribute("height", h);
+    for (var c = 0; c < cols; c++) for (var r = 0; r < rows; r++) {
+      var n = c * rows + r + 1, x = 18 + c * COL, y = 24 + r * ROW, pick = Math.floor(rnd(n) * 4);
+      out.push('<text class="sb-n" x="' + (x + 18) + '" y="' + (y + 4) + '" text-anchor="end">' + n + '</text>');
+      for (var k = 0; k < 4; k++) {
+        var on = k === pick, cx = x + 34 + k * 26;
+        out.push('<circle class="sb-c' + (on ? ' on" style="--d:' + ((c * 0.11 + r * 0.035) % 2.4).toFixed(2) + 's' : '') + '" cx="' + cx + '" cy="' + y + '" r="8.5"/>');
+        if (!on) out.push('<text class="sb-l" x="' + cx + '" y="' + (y + 3.5) + '" text-anchor="middle">' + "ABCD"[k] + '</text>');
+      }
+    }
+    svg.innerHTML = out.join("");
+    if (!still) svg.classList.add("play");
+  }
+  var t; addEventListener("resize", function(){ clearTimeout(t); t = setTimeout(draw, 150); });
+  draw();
+})();
+</script>
 </body>
 </html>
