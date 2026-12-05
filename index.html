@@ -3,7 +3,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="2650 задач с разборами на русском и английском, адаптивные тесты с баллом 200–800 и полноразмерные пробники. Бесплатно.">
-<meta name="theme-color" content="#1739b8">
+<meta name="theme-color" content="#0b0b0f">
 <script>
 if (window.top !== window.self) { try { window.top.location = window.location.href; } catch (e) {} }
 (function(){ var h = location.hash; if (/^#(practice|test|progress)$/.test(h)) location.replace("app.html" + h); })();
@@ -30,40 +30,46 @@ a{color:inherit;text-decoration:none}:focus-visible{outline:2px solid #60a5fa;ou
 .row{display:flex;justify-content:space-between;margin-top:9px;font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-body{background:#1739b8;color:#fff;min-height:100svh;display:flex;flex-direction:column;--cl:rgba(255,255,255,.18);
-  background-image:radial-gradient(60vmax 45vmax at 50% 110%,#2f5df0 0,transparent 65%),radial-gradient(45vmax 35vmax at 0% 0%,#1430a0 0,transparent 70%),radial-gradient(45vmax 35vmax at 100% 0%,#1430a0 0,transparent 70%)}
-.mk rect:first-child{fill:#fff}.mk g{stroke:#1d4ed8}.mk>rect:last-child{fill:#1d4ed8}
-.hd{display:flex;justify-content:space-between;align-items:center;padding:16px max(24px,4vw)}.hd nav{display:flex;gap:22px;align-items:center;font-weight:500;color:rgba(255,255,255,.82)}
-.hd nav a:not(.btn):hover{color:#fff}
-.cta-s{background:#fff;color:#1739b8;padding:9px 16px}
-main{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:3vh 20px 0;overflow:hidden}
-h1{font:800 clamp(2.3rem,4.6vw,4.2rem)/1.03 var(--sans);letter-spacing:-.04em;margin:0;max-width:16em;text-wrap:balance}
-.sub{color:rgba(255,255,255,.84);font-size:clamp(1rem,1.3vw,1.15rem);max-width:36em;margin:16px 0 0;text-wrap:pretty}
-.ctas{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap;justify-content:center}.p{background:#fde047;color:#1c1917}.s{border:1px solid rgba(255,255,255,.5)}
-.note{margin:14px 0 0;color:rgba(255,255,255,.72);font-size:.9rem}
-.stage{position:relative;width:min(1080px,94vw);margin-top:clamp(22px,4vh,44px);flex:1;min-height:300px}
-.win{position:absolute;inset:0 0 auto 0;height:100%;max-height:520px;background:#fff;color:#1c1917;--cl:#e7e5e4;border-radius:18px 18px 0 0;
-  box-shadow:0 -30px 80px -30px rgba(0,0,0,.45);display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:14px;padding:16px;text-align:left;overflow:hidden}
-.win .bar0{grid-column:1/-1;display:flex;gap:7px;align-items:center;font-size:12px;color:#78716c;height:14px}.win .bar0 i{width:10px;height:10px;border-radius:50%;background:#e7e5e4}
-.win .card{border:1px solid #e7e5e4}
-.win .stack{display:flex;flex-direction:column;gap:14px}
-.chip{position:absolute;right:-28px;top:44%;width:220px;background:#fff;color:#1c1917;--cl:#e7e5e4;box-shadow:0 30px 60px -25px rgba(0,0,0,.55);z-index:2;text-align:left}
-@media (max-width:980px){.win{grid-template-columns:1fr 1fr}.win .c3{display:none}.chip{right:8px}}
-@media (max-width:640px){.stage{display:none}.hd nav a:not(.btn){display:none}main{justify-content:center;padding-bottom:8vh}.ctas{flex-direction:column;width:100%}.ctas .btn{width:100%}}
-@media (max-height:760px){.stage{min-height:240px}h1{font-size:clamp(2rem,4vw,3.3rem)}}
+body{background:#0b0b0f;color:#f5f5f4;min-height:100svh;display:flex;flex-direction:column;--cl:#2a2a33;
+  background-image:radial-gradient(55vmax 32vmax at 50% -6%,rgba(59,130,246,.30),transparent 70%),radial-gradient(40vmax 30vmax at 50% 115%,rgba(59,130,246,.16),transparent 70%)}
+.hd{display:flex;justify-content:space-between;align-items:center;padding:16px max(24px,4vw);position:relative;z-index:3}.hd nav{display:flex;gap:22px;align-items:center;font-weight:500;color:#a8a29e}
+.hd nav a:not(.btn):hover{color:#f5f5f4}
+.cta-s{background:#f5f5f4;color:#0b0b0f;padding:9px 16px}
+main{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:4vh 20px 0;overflow:hidden}
+h1{font:800 clamp(2.6rem,5.4vw,5rem)/.98 var(--sans);letter-spacing:-.045em;margin:0;text-transform:uppercase;text-wrap:balance}
+h1 em{font-style:normal;color:#60a5fa}
+.sub{color:#a8a29e;font-size:clamp(1rem,1.3vw,1.12rem);max-width:36em;margin:16px 0 0;text-wrap:pretty}
+.ask{font-weight:700;margin:26px 0 12px;color:#e7e5e4}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(980px,100%)}
+.choice{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;border:1px solid #2a2a33;border-radius:14px;padding:16px 18px;background:#121218;transition:border-color .15s,background-color .15s,transform .15s}
+.choice:hover{border-color:#60a5fa;background:#151b2b;transform:translateY(-2px)}
+.choice b{display:block;font-size:1.02rem}.choice small{display:block;color:#a8a29e;font-size:.85rem;margin-top:2px}
+.choice.main{border-color:#2f5df0;background:#13204a}
+.choice svg{width:18px;height:18px;flex:none;stroke:#60a5fa;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.stage{position:relative;width:min(1180px,96vw);margin-top:clamp(18px,3.5vh,40px);flex:1 1 0;min-height:0;overflow:hidden}
+@media (min-width:641px){body{height:100svh;overflow:hidden}}
+.stage:after{content:"";position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(transparent,#0b0b0f);pointer-events:none}
+.row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start;text-align:left}
+.row4 .card{background:#15151c;border:1px solid #23232c}
+.row4>*:nth-child(odd){margin-top:28px}
+@media (max-width:980px){.choices{grid-template-columns:1fr;max-width:520px}.row4{grid-template-columns:1fr 1fr}.row4>*:nth-child(n+3){display:none}}
+@media (max-width:640px){.stage{display:none}.hd nav a:not(.btn){display:none}main{justify-content:center;padding-bottom:6vh}}
+@media (max-height:760px){h1{font-size:clamp(2.2rem,4.4vw,3.8rem)}.ask{margin-top:18px}}
 </style></head><body><header class="hd"><a class="brand" href="./"><svg viewBox="0 0 64 64" aria-hidden="true" class="mk"><rect width="64" height="64" rx="14" fill="#1d4ed8"/><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 20.5 23.5 15.5V40"/><path d="M46 16.5C38.5 16 32.5 21 32.5 32"/><circle cx="40" cy="32.5" r="7.5"/></g><rect x="14" y="46.5" width="36" height="5" rx="2.5" fill="#fff"/></svg><span>sat prep</span></a><nav><a href="app.html#progress">Мой прогресс</a><a class="btn cta-s" href="app.html#practice">Начать</a></nav></header>
-<main><h1>Твой балл SAT растёт с каждой задачей</h1>
-<p class="sub">2 650 задач с разборами на русском, адаптивные тесты как в Bluebook и полноразмерные пробники с баллом 400–1600.</p>
-<div class="ctas"><a class="btn p" href="app.html#practice">Начать бесплатно</a><a class="btn s" href="app.html#test">Пройти пробник</a></div>
-<p class="note">Без регистрации. Вход через Google сохраняет прогресс.</p>
-<div class="stage" aria-hidden="true"><div class="win"><div class="bar0"><i></i><i></i><i></i><span style="margin-left:8px">sat prep · пробник 1</span></div>
-<div class="card "><div class="top"><span class="pill">9 / 22</span><span>Math, модуль 1</span><span class="pill">27:05</span></div><svg viewBox="0 0 160 96" style="width:100%;height:auto;display:block;margin:4px 0 2px"><g stroke="var(--cl)" stroke-width="1"><line x1="8" y1="4" x2="8" y2="92"/><line x1="24" y1="4" x2="24" y2="92"/><line x1="40" y1="4" x2="40" y2="92"/><line x1="56" y1="4" x2="56" y2="92"/><line x1="72" y1="4" x2="72" y2="92"/><line x1="88" y1="4" x2="88" y2="92"/><line x1="104" y1="4" x2="104" y2="92"/><line x1="120" y1="4" x2="120" y2="92"/><line x1="136" y1="4" x2="136" y2="92"/><line x1="152" y1="4" x2="152" y2="92"/><line x1="4" y1="8" x2="156" y2="8"/><line x1="4" y1="22" x2="156" y2="22"/><line x1="4" y1="36" x2="156" y2="36"/><line x1="4" y1="50" x2="156" y2="50"/><line x1="4" y1="64" x2="156" y2="64"/><line x1="4" y1="78" x2="156" y2="78"/><line x1="4" y1="92" x2="156" y2="92"/></g><line x1="4" y1="64" x2="156" y2="64" stroke="currentColor" stroke-width="1.4" opacity=".7"/><line x1="72" y1="4" x2="72" y2="92" stroke="currentColor" stroke-width="1.4" opacity=".7"/><path d="M22 6 Q 72 120 122 6" fill="none" stroke="var(--blue)" stroke-width="2.6"/><circle cx="72" cy="63" r="3" fill="currentColor"/></svg>
+<main><h1>Сдай SAT<br>на <em>максимум</em></h1>
+<p class="sub">Тренажёр в формате цифрового SAT: 2 650 задач с разборами на русском, адаптивные тесты и пробники с баллом как на экзамене.</p>
+<p class="ask">С чего начнём?</p>
+<div class="choices">
+<a class="choice main" href="app.html#test"><span><b>Узнать свой балл</b><small>полный пробник, 400–1600</small></span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a>
+<a class="choice" href="app.html#practice"><span><b>Тренировать темы</b><small>задачи с разбором после каждой</small></span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a>
+<a class="choice" href="app.html#test"><span><b>Только Math или English</b><small>2 модуля, балл 200–800</small></span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a></div>
+<div class="stage" aria-hidden="true"><div class="row4"><div class="card "><div class="top"><span class="pill">9 / 22</span><span>Math, модуль 1</span><span class="pill">27:05</span></div><svg viewBox="0 0 160 96" style="width:100%;height:auto;display:block;margin:4px 0 2px"><g stroke="var(--cl)" stroke-width="1"><line x1="8" y1="4" x2="8" y2="92"/><line x1="24" y1="4" x2="24" y2="92"/><line x1="40" y1="4" x2="40" y2="92"/><line x1="56" y1="4" x2="56" y2="92"/><line x1="72" y1="4" x2="72" y2="92"/><line x1="88" y1="4" x2="88" y2="92"/><line x1="104" y1="4" x2="104" y2="92"/><line x1="120" y1="4" x2="120" y2="92"/><line x1="136" y1="4" x2="136" y2="92"/><line x1="152" y1="4" x2="152" y2="92"/><line x1="4" y1="8" x2="156" y2="8"/><line x1="4" y1="22" x2="156" y2="22"/><line x1="4" y1="36" x2="156" y2="36"/><line x1="4" y1="50" x2="156" y2="50"/><line x1="4" y1="64" x2="156" y2="64"/><line x1="4" y1="78" x2="156" y2="78"/><line x1="4" y1="92" x2="156" y2="92"/></g><line x1="4" y1="64" x2="156" y2="64" stroke="currentColor" stroke-width="1.4" opacity=".7"/><line x1="72" y1="4" x2="72" y2="92" stroke="currentColor" stroke-width="1.4" opacity=".7"/><path d="M22 6 Q 72 120 122 6" fill="none" stroke="var(--blue)" stroke-width="2.6"/><circle cx="72" cy="63" r="3" fill="currentColor"/></svg>
 <p class="stem" style="margin-top:6px">How many solutions does f(x) = 0 have?</p>
 <div class="opt"><b>A</b>Zero</div><div class="opt"><b>B</b>Exactly one</div><div class="opt on"><b>C</b>Exactly two</div></div><div class="card "><div class="top"><span class="pill">14 / 27</span><span>Reading and Writing</span><span class="pill">18:42</span></div>
 <p class="q" style="margin:0">Far from being a <u>peripheral</u> figure in the movement, the printer financed dozens of pamphlets.</p>
 <p class="stem">What does “peripheral” most nearly mean?</p>
-<div class="opt"><b>A</b>widely admired</div><div class="opt on"><b>B</b>of minor importance</div><div class="opt"><b>C</b>openly controversial</div></div><div class="stack c3"><div class="card "><div class="top"><span>Math, модуль 2</span><span class="pill">18:42</span></div>
-<b style="font-size:15px">14 из 22 отвечено</b><div class="grid22"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="c"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-<div class="row" style="opacity:.75"><span>отмечено «вернуться»: 2</span><span>сложный маршрут</span></div></div><div class="card "><div class="top"><span>Точность по темам</span><span>пример</span></div><div class="row"><span>Квадратные уравнения</span><b>92%</b></div><div class="bar"><i style="width:92%"></i></div><div class="row"><span>Связки и переходы</span><b>81%</b></div><div class="bar"><i style="width:81%"></i></div><div class="row"><span>Окружности</span><b>64%</b></div><div class="bar"><i style="width:64%"></i></div><div class="row"><span>Главная мысль</span><b>58%</b></div><div class="bar"><i style="width:58%"></i></div></div></div></div><div class="card chip"><div class="top"><span>Пример результата</span><span class="pill">400–1600</span></div><div class="big">1420</div>
+<div class="opt"><b>A</b>widely admired</div><div class="opt on"><b>B</b>of minor importance</div><div class="opt"><b>C</b>openly controversial</div></div><div class="card "><div class="top"><span>Пример результата</span><span class="pill">400–1600</span></div><div class="big">1420</div>
 <div class="row"><span>Reading and Writing</span><b>700</b></div><div class="bar"><i style="width:83%"></i></div>
-<div class="row"><span>Math</span><b>720</b></div><div class="bar"><i style="width:87%"></i></div></div></div></main></body></html>
+<div class="row"><span>Math</span><b>720</b></div><div class="bar"><i style="width:87%"></i></div></div><div class="card "><div class="top"><span>Math, модуль 2</span><span class="pill">18:42</span></div>
+<b style="font-size:15px">14 из 22 отвечено</b><div class="grid22"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="c"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="row" style="opacity:.75"><span>отмечено «вернуться»: 2</span><span>сложный маршрут</span></div></div></div></div></main></body></html>
