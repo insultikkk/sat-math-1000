@@ -183,6 +183,23 @@ html,body{overflow-x:clip}
 .ihb:hover .ihb-dot,.ihb:focus-visible .ihb-dot{transform:scale(60)}
 @media (hover:none){ .ihb{background:var(--accent);border-color:var(--accent);color:var(--on-accent);padding-left:22px} .ihb-dot{display:none} }
 @media (prefers-reduced-motion:reduce){ .ihb-t,.ihb-h,.ihb-dot{transition:none} }
+
+/* one-screen landing */
+body{min-height:100svh;display:flex;flex-direction:column}
+main{flex:1;display:flex;align-items:center}
+main .hero{width:100%;padding-block:40px 56px}
+.toplink{color:var(--muted);text-decoration:none;font-size:.92rem;font-weight:500}
+.toplink:hover{color:var(--ink)}
+footer{padding-block:18px}
+footer .wrap{align-items:center}
+footer a{color:var(--muted);text-decoration:none} footer a:hover{color:var(--ink)}
+/* primary CTA: solid at rest so it reads as the main action; the label swaps on hover (Magic UI pattern) */
+.ihb{background:var(--accent);border-color:var(--accent);color:var(--on-accent);padding:12px 22px}
+.ihb:hover,.ihb:focus-visible{border-color:var(--accent);filter:brightness(1.08)}
+.ihb-h{color:var(--on-accent)}
+.btn{white-space:nowrap}
+@media (max-width:600px){ .visual{display:none} main .hero{padding-block:24px} .cta{flex-direction:column} .cta .btn{width:100%} }
+@media (max-height:720px){ main .hero{padding-block:24px 32px} .hero h1{font-size:clamp(2rem,4vw,2.9rem)} }
 </style>
 </head>
 <body>
@@ -192,8 +209,7 @@ html,body{overflow-x:clip}
     <svg viewBox="0 0 64 34" aria-hidden="true"><text x="0" y="22" class="lm-num">1600</text><rect x="1" y="27" width="56" height="4" rx="2" class="lm-bar"/></svg>
     <span class="word"><b>sat</b><span>prep</span></span>
   </a>
-  <nav class="links" aria-label="Разделы"><a href="#features">Возможности</a><a href="#tests">Тесты</a><a href="#how">Как это работает</a><a href="#faq">Вопросы</a></nav>
-  <a class="btn primary" href="app.html#practice">Начать</a>
+  <a class="toplink" href="app.html#progress">Мой прогресс</a>
 </div></header>
 
 <main id="main">
@@ -201,7 +217,7 @@ html,body{overflow-x:clip}
     <div>
       <h1>Готовься к SAT так, будто это уже экзамен</h1>
       <p class="lead">2 650 задач с разборами на русском и английском, адаптивные тесты с баллом 200–800 и полноразмерные пробники в формате настоящего SAT.</p>
-      <div class="cta"><a class="btn ihb" href="app.html#practice"><span class="ihb-t">Начать решать</span><span class="ihb-h" aria-hidden="true">Начать решать<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><i class="ihb-dot" aria-hidden="true"></i></a><a class="btn" href="app.html#test">Пройти пробник</a></div>
+      <div class="cta"><a class="btn ihb" href="app.html#practice"><span class="ihb-t">Начать решать</span><span class="ihb-h" aria-hidden="true">Начать решать<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a><a class="btn" href="app.html#test">Пройти пробник</a></div>
       <p class="facts">Бесплатно и без регистрации. Разборы на русском и английском.</p>
     </div>
     <div class="visual" aria-hidden="true">
@@ -218,81 +234,8 @@ html,body{overflow-x:clip}
     </div>
   </div>
 
-  <section id="features"><div class="wrap split">
-    <div class="sh"><h2>Всё, чтобы готовиться системно, а не наугад</h2><p>Тренажёр повторяет формат цифрового SAT и показывает, где именно вы теряете баллы.</p></div>
-    <dl class="flist">
-      <div><dt>2 650 задач с разборами</dt><dd>Алгебра, функции, данные, геометрия; тексты, грамматика, связки. Фильтры по теме, сложности и своим ошибкам.</dd></div>
-      <div><dt>Адаптивный тест как в Bluebook</dt><dd>Второй модуль становится сложнее или легче по итогам первого. Таймер, отметки «вернуться позже», Desmos.</dd></div>
-      <div><dt>Полноразмерные пробники</dt><dd>По 120 вопросов в порядке настоящего теста. Набор фиксированный, поэтому попытки можно честно сравнивать.</dd></div>
-      <div><dt>Задачи с графиками и текстами</dt><dd>Параболы, диаграммы рассеяния, таблицы и чертежи; пары текстов и литературные отрывки.</dd></div>
-      <div><dt>Балл и разбор каждой ошибки</dt><dd>Итог 400–1600, разбивка по разделам, сложности и времени на вопрос. История всех попыток.</dd></div>
-    </dl>
-  </div></section>
-
-  <section id="tests"><div class="wrap">
-    <div class="sh"><h2>Выберите, сколько у вас времени</h2><p>Каждый режим заканчивается результатом в формате SAT и разбором ошибок.</p></div>
-    <div class="modes">
-      <div class="mode main"><span class="time">2 ч 14 мин</span><h3>Полный SAT</h3><p>Reading &amp; Writing и Math, перерыв 10 минут, итог 400–1600.</p></div>
-      <div class="mode"><span class="time">1 ч 10 мин</span><h3>Только Math</h3><p>Два адаптивных модуля по 22 вопроса, Desmos разрешён.</p></div>
-      <div class="mode"><span class="time">1 ч 4 мин</span><h3>Только Reading &amp; Writing</h3><p>Два адаптивных модуля по 27 вопросов, балл 200–800.</p></div>
-      <div class="mode"><span class="time">35 мин</span><h3>Быстрый модуль</h3><p>Один модуль, когда есть всего полчаса.</p></div>
-    </div>
-  </div></section>
-
-  <section id="how"><div class="wrap">
-    <div class="sh"><h2>Три шага до своего балла</h2></div>
-    <div class="steps">
-      <div class="step"><h3>Пройдите пробник</h3><p>Узнайте стартовый балл и маршрут: где вы уже сильны, а где теряете больше всего.</p></div>
-      <div class="step"><h3>Тренируйте слабые темы</h3><p>Прогресс подсказывает темы с низкой точностью — решайте именно их, с разбором каждой ошибки.</p></div>
-      <div class="step"><h3>Сравните результат</h3><p>Повторите пробник и посмотрите, как вырос балл по каждому разделу.</p></div>
-    </div>
-  </div></section>
-
-  <section><div class="wrap">
-    <div class="band">
-      <div>
-        <div class="sh" style="margin:0"><h2>Для преподавателя: видно, кто растёт, а кто застрял</h2></div>
-        <ul>
-          <li>Оценка SAT и лучший результат каждого ученика</li>
-          <li>Разбор любого теста: ответ ученика, правильный ответ, время</li>
-          <li>Слабые темы и самые трудные задачи группы</li>
-        </ul>
-      </div>
-      <div class="chart" aria-hidden="true">
-        <small>Пример: балл ученика по попыткам</small>
-        <svg viewBox="0 0 420 170">
-          <line class="gl" x1="30" x2="410" y1="20" y2="20"/><line class="gl" x1="30" x2="410" y1="70" y2="70"/><line class="gl" x1="30" x2="410" y1="120" y2="120"/>
-          <text class="tx" x="24" y="24" text-anchor="end">1600</text><text class="tx" x="24" y="74" text-anchor="end">1200</text><text class="tx" x="24" y="124" text-anchor="end">800</text>
-          <polyline class="ln" points="50,108 140,96 230,82 320,64 400,46"/>
-          <circle class="pt" cx="50" cy="108" r="5"/><circle class="pt" cx="140" cy="96" r="5"/><circle class="pt" cx="230" cy="82" r="5"/><circle class="pt" cx="320" cy="64" r="5"/><circle class="pt" cx="400" cy="46" r="5"/>
-          <text class="tx" x="50" y="160" text-anchor="middle">1 тест</text><text class="tx" x="400" y="160" text-anchor="middle">5 тест</text>
-        </svg>
-      </div>
-    </div>
-  </div></section>
-
-  <section id="faq"><div class="wrap">
-    <div class="sh"><h2>Коротко о главном</h2></div>
-    <div class="faq">
-      <details><summary>Это бесплатно?</summary><p>Да, полностью. Регистрация не нужна — вход через Google только для сохранения прогресса.</p></details>
-      <details><summary>Это официальные задачи SAT?</summary><p>Нет. Все задачи оригинальные и написаны по спецификации цифрового SAT. Официальные материалы College Board бесплатно доступны в Bluebook — ссылки есть в тренажёре.</p></details>
-      <details><summary>Насколько точный балл?</summary><p>Шкала 200–800 приблизительная: она учитывает правильность и сложность вопросов. Официальную таблицу перевода College Board не публикует.</p></details>
-      <details><summary>Можно на телефоне?</summary><p>Да. Кнопки ответа и навигации на телефоне вынесены в нижнюю панель под большой палец.</p></details>
-      <details><summary>На каком языке объяснения?</summary><p>Условия — на английском, как на экзамене. Разборы — на русском или английском, переключается одной кнопкой.</p></details>
-      <details><summary>Что если закрыть вкладку посреди теста?</summary><p>Тест сохранится, но таймер продолжит идти — как на настоящем экзамене. Перед выходом сайт спросит подтверждение.</p></details>
-    </div>
-  </div></section>
-
-  <div class="wrap final">
-    <h2>Узнайте свой балл сегодня</h2>
-    <p>Первый результат — через 35 минут.</p>
-    <div class="cta"><a class="btn ihb" href="app.html#test"><span class="ihb-t">Пройти тест</span><span class="ihb-h" aria-hidden="true">Пройти тест<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><i class="ihb-dot" aria-hidden="true"></i></a><a class="btn" href="app.html#practice">Просто порешать</a></div>
-  </div>
 </main>
 
-<footer><div class="wrap">
-  <span>© 2026 SAT Prep</span>
-  <span>SAT® — товарный знак College Board, который не связан с этим сайтом и не одобряет его.</span>
-</div></footer>
+<footer><div class="wrap"><span>SAT® — товарный знак College Board, который не связан с этим сайтом.</span><a href="app.html#test">Тесты</a></div></footer>
 </body>
 </html>
