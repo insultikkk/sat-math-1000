@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SAT Prep</title>
+<meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0a09" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%231c1917%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2238%22%20text-anchor%3D%22middle%22%20font-family%3D%22Inter%2CArial%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2225%22%20fill%3D%22%23fafaf9%22%20letter-spacing%3D%22-1%22%3E1600%3C/text%3E%3Crect%20x%3D%2212%22%20y%3D%2245%22%20width%3D%2240%22%20height%3D%225%22%20rx%3D%222.5%22%20fill%3D%22%233b82f6%22/%3E%3C/svg%3E">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -312,6 +315,13 @@ details[open] .fs-caret{transform:rotate(180deg)}
 }
 @media (prefers-reduced-motion:no-preference){ .choice,.chip,.btn{transition:background-color .12s,border-color .12s} }
 /* ---- Refinement layer: restraint over decoration ---- */
+html{accent-color:var(--accent);scrollbar-color:var(--line) transparent;-webkit-tap-highlight-color:transparent}
+::selection{background:color-mix(in srgb,var(--accent) 24%,transparent);color:inherit}
+input,textarea{caret-color:var(--accent)}
+button,a,.choice{touch-action:manipulation}
+svg.ic{width:1.05em;height:1.05em;vertical-align:-.17em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mb.icon svg.ic{width:1.35em;height:1.35em}
+.status svg.ic{stroke-width:2.2}
 body{background-image:none;font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased}
 .aurora{display:none}
 .brand .pencil{display:none}
@@ -346,19 +356,19 @@ nav.tabs a{border-radius:7px}
 .choice:hover{border-color:var(--ink)}
 .bubble{border-width:1.5px;font-family:var(--f-body);font-weight:600}
 .choice.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)} .choice.sel .bubble{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.explain{border-left-color:var(--accent);border-radius:0 8px 8px 0}
+.explain{border:1px solid var(--line);border-radius:10px;background:var(--soft)}
 .timer{font-family:var(--f-body);font-weight:600;background:none;border:1px solid var(--line)}
 .navgrid button{font-family:var(--f-body);border-width:1px;border-radius:6px}
 .navgrid button.cur{box-shadow:0 0 0 2px var(--accent) inset;border-color:var(--accent)}
 .navgrid button.flag::after{background:var(--bad)}
-.mode.big{background:var(--card);border-color:var(--line);box-shadow:inset 3px 0 0 var(--accent)}
+.mode.big{background:color-mix(in srgb,var(--accent) 6%,var(--card));border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
 .mode:hover,.pt-btn:hover{border-color:var(--ink)}
 .mode-t,.pt-badge{font-weight:600;letter-spacing:-.01em}
 .pt-btn{background:var(--card)}
-.sc-total{border-color:var(--line)!important;box-shadow:inset 3px 0 0 var(--accent)}
+.sc-total{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))!important;background:color-mix(in srgb,var(--accent) 6%,var(--card))!important}
 .scores>div{background:var(--card)}
-.sync.signin-card{border:1px solid var(--line);box-shadow:inset 3px 0 0 var(--accent)}
-.transfer{border:1px solid var(--line);box-shadow:inset 3px 0 0 var(--accent)}
+.sync.signin-card{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));background:color-mix(in srgb,var(--accent) 5%,var(--card))}
+.transfer{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));background:color-mix(in srgb,var(--accent) 5%,var(--card))}
 .official a:hover{border-color:var(--ink)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 svg.fig .c{stroke:var(--accent)} :root:not([data-world="english"]) svg.fig .c{stroke:var(--accent)}
@@ -377,8 +387,8 @@ svg.fig .bar{fill:var(--accent);opacity:.75}
 <header><div class="wrap bar">
   <a class="brand" href="./" aria-label="SAT Prep — на главную" style="text-decoration:none;color:inherit"><svg class="logo-mark" viewBox="0 0 64 34" aria-hidden="true"><text x="0" y="22" class="lm-num">1600</text><rect x="1" y="27" width="56" height="4" rx="2" class="lm-bar"/></svg><span class="logo-word"><b>sat</b><span>prep</span></span><span id="brand-name" class="sr-only">SAT Prep</span></a>
   <div class="worlds" role="group" aria-label="Subject">
-    <button class="world-btn" id="world-math" data-world="math" aria-pressed="true" type="button"><span class="wi" aria-hidden="true">∑</span>Math</button>
-    <button class="world-btn" id="world-english" data-world="english" aria-pressed="false" type="button"><span class="wi" aria-hidden="true">Aa</span>English</button>
+    <button class="world-btn" id="world-math" data-world="math" aria-pressed="true" type="button">Math</button>
+    <button class="world-btn" id="world-english" data-world="english" aria-pressed="false" type="button">English</button>
   </div>
   <nav class="tabs" aria-label="Sections">
     <a href="#practice" data-route="practice" data-i="tabPractice">Практика</a>
@@ -414,6 +424,14 @@ const Q = window.QUESTIONS;
 const POOL = Q.filter(q => !q.pt);
 const byId = new Map(Q.map(q => [q.id, q]));
 const LETTERS = "ABCD";
+/* Authored SVG icons, one 1.8px stroke family, sized to the text they sit in. */
+const IC = (d, cls = "") => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${d}</svg>`;
+const ICON = {
+  flag: IC('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'),
+  left: IC('<path d="M15 18l-6-6 6-6"/>'),
+  check: IC('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  x: IC('<path d="M6 6l12 12M18 6L6 18"/>')
+};
 
 const I18N = {
   ru: {
@@ -786,7 +804,7 @@ function renderSheet(){
   const q = P.list[P.idx];
   S.pos = q.id; save();
   const rec = S.ans[q.id];
-  const st = rec ? `<span class="status" style="color:var(${rec.c ? "--good" : "--bad"})">${rec.c ? "✓ "+t("solvedOk") : "✗ "+t("solvedBad")}</span>` : "";
+  const st = rec ? `<span class="status" style="color:var(${rec.c ? "--good" : "--bad"})">${rec.c ? ICON.check+" "+t("solvedOk") : ICON.x+" "+t("solvedBad")}</span>` : "";
   let body;
   if (q.type === "mc") {
     body = `<ul class="choices">${q.choices.map((c,i) => {
@@ -815,14 +833,14 @@ function renderSheet(){
       ${P.checked || P.showExp ? "" : `<button class="btn" id="show-exp">${t("showExp")}</button>`}
       <span class="spacer"></span>
       <span class="count muted">${t("question")} ${P.idx+1} ${t("of")} ${P.list.length}</span>
-      <button class="btn" id="prev" ${P.idx === 0 ? "disabled" : ""}>← ${t("prev")}</button>
+      <button class="btn" id="prev" ${P.idx === 0 ? "disabled" : ""}>${ICON.left} ${t("prev")}</button>
       <button class="btn" id="rand">${t("random")}</button>
       <button class="btn accent" id="next">${t("next")} →</button>
     </div>
     ${exp}
     <div class="hint muted keys">${t("keys")}</div>
     <div class="mbar" role="toolbar" aria-label="${t("question")}">
-      <button class="mb icon" id="m-prev" type="button" aria-label="${t("prev")}" ${P.idx === 0 ? "disabled" : ""}>←</button>
+      <button class="mb icon" id="m-prev" type="button" aria-label="${t("prev")}" ${P.idx === 0 ? "disabled" : ""}>${ICON.left}</button>
       <button class="mb icon" id="m-rand" type="button" aria-label="${t("random")}">⤮</button>
       <button class="mb ${P.checked || P.showExp ? "on" : ""}" id="m-exp" type="button">${t("explanation")}</button>
       <button class="mb main ${P.checked ? "" : "check"}" id="m-main" type="button" ${!P.checked && q.type === "mc" && P.picked === null ? "disabled" : ""}>${P.checked ? t("next") + " →" : t("check")}</button>
@@ -1108,15 +1126,15 @@ function renderTest(){
       ${T.confirm ? `<span class="inline-confirm"><span>${t("confirmFinish")(unanswered)}</span><button class="btn primary" id="yes-finish">${t("yesFinish")}</button><button class="btn" id="no-finish">${t("cancel")}</button></span>`
                   : `<button class="btn primary" id="finish">${tr(T.mode !== "quick" && m.k === 0 ? "Завершить модуль" : "Завершить", T.mode !== "quick" && m.k === 0 ? "Finish module" : "Finish")}</button>`}</div>
     <div class="navgrid">${m.ids.map((x, i) => `<button class="${i === T.cur ? "cur " : ""}${m.ans[x] !== undefined && m.ans[x] !== "" ? "done " : ""}${m.flags[x] ? "flag" : ""}" data-n="${i}" aria-label="${i+1}">${i+1}</button>`).join("")}</div>
-    <div class="qhead"><span class="qnum">${T.cur+1} / ${m.ids.length}</span>${m.flags[id] ? `<span class="tag">⚑ ${t("flag")}</span>` : ""}</div>
+    <div class="qhead"><span class="qnum">${T.cur+1} / ${m.ids.length}</span>${m.flags[id] ? `<span class="tag">${ICON.flag} ${t("flag")}</span>` : ""}</div>
     <div class="qtext">${q.q}</div>${body}
-    <div class="actions"><button class="btn" id="t-prev" ${T.cur === 0 ? "disabled" : ""}>← ${t("prev")}</button>
+    <div class="actions"><button class="btn" id="t-prev" ${T.cur === 0 ? "disabled" : ""}>${ICON.left} ${t("prev")}</button>
       <button class="btn" id="t-flag">${m.flags[id] ? t("unflag") : t("flag")}</button><span class="spacer"></span>
       ${m.w === "math" ? `<a class="ext" href="https://www.desmos.com/calculator" target="_blank" rel="noopener">${t("desmos")}</a>` : ""}
       <button class="btn accent" id="t-next" ${last ? "disabled" : ""}>${t("next")} →</button></div>
     <div class="mbar" role="toolbar">
-      <button class="mb icon" id="tm-prev" type="button" aria-label="${t("prev")}" ${T.cur === 0 ? "disabled" : ""}>←</button>
-      <button class="mb ${m.flags[id] ? "on" : ""}" id="tm-flag" type="button">⚑ ${m.flags[id] ? t("unflag") : t("flag")}</button>
+      <button class="mb icon" id="tm-prev" type="button" aria-label="${t("prev")}" ${T.cur === 0 ? "disabled" : ""}>${ICON.left}</button>
+      <button class="mb ${m.flags[id] ? "on" : ""}" id="tm-flag" type="button">${ICON.flag} ${m.flags[id] ? t("unflag") : t("flag")}</button>
       <button class="mb main" id="tm-next" type="button">${last ? t("finish") : t("next") + " →"}</button>
     </div></div>`;
   math(el);
@@ -1180,7 +1198,7 @@ const fmtSec = s => s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2
 function renderReview(el, rec, fresh, onBack){
   const rows = testRows(rec);
   const head = `<div class="testbar"><span class="label">${esc(modeName(rec))} · ${esc(new Date(rec.d).toLocaleString(S.lang === "ru" ? "ru" : "en"))}</span><span class="spacer"></span>
-    ${onBack ? `<button class="btn" id="rv-back">← ${tr("К истории","Back to history")}</button>` : ""}</div>`;
+    ${onBack ? `<button class="btn" id="rv-back">${ICON.left} ${tr("К истории","Back to history")}</button>` : ""}</div>`;
   if (!rows) { el.innerHTML = `<div class="panel">${head}${scoreBlock(rec)}<p class="muted">${tr("Для этого старого теста подробные ответы не сохранялись.","Detailed answers were not saved for this older test.")}</p></div>`; bindBack(); return; }
   const per = {}, dif = {easy:[0,0], medium:[0,0], hard:[0,0]};
   rows.forEach(r => { per[r.q.domain] = per[r.q.domain] || [0,0]; per[r.q.domain][1]++; dif[r.q.difficulty][1]++; if (r.ok) { per[r.q.domain][0]++; dif[r.q.difficulty][0]++; } });
@@ -1191,7 +1209,7 @@ function renderReview(el, rec, fresh, onBack){
     const r = rows[sel], q = r.q, a = r.a;
     const yours = a === null || a === undefined || a === "" ? t("noAns") : (q.type === "mc" ? LETTERS[a] : esc(a));
     const corr = q.type === "mc" ? LETTERS[q.answer] : esc(q.answer_display);
-    review = `<div class="sheet" id="rv-sheet" style="margin-top:6px"><div class="qhead"><span class="qnum">${sel+1}</span><span class="tag">${esc(domName(q.domain))}</span><span class="tag">${esc(topicName(q.topic))}</span><span class="tag ${q.difficulty}">${t(q.difficulty)}</span><span class="tag">${fmtSec(r.t)}</span><span class="status ${r.ok ? "acc-good" : "acc-bad"}">${r.ok ? "✓ " + t("correct") : "✗ " + t("incorrect")}</span></div>
+    review = `<div class="sheet" id="rv-sheet" style="margin-top:6px"><div class="qhead"><span class="qnum">${sel+1}</span><span class="tag">${esc(domName(q.domain))}</span><span class="tag">${esc(topicName(q.topic))}</span><span class="tag ${q.difficulty}">${t(q.difficulty)}</span><span class="tag">${fmtSec(r.t)}</span><span class="status ${r.ok ? "acc-good" : "acc-bad"}">${r.ok ? ICON.check + " " + t("correct") : ICON.x + " " + t("incorrect")}</span></div>
       <div class="qtext">${q.q}</div>
       ${q.type === "mc" ? `<ul class="choices">${q.choices.map((c,i) => `<li><div class="choice ${i === q.answer ? "right" : (i === a ? "wrong" : "")}"><span class="bubble">${LETTERS[i]}</span><span class="ct">${c}</span></div></li>`).join("")}</ul>` : ""}
       <div>${t("yourAns")} <b>${yours}</b> · ${t("correctIs")} <b>${corr}</b></div>
@@ -1207,7 +1225,7 @@ function renderReview(el, rec, fresh, onBack){
       <h3 style="margin-top:14px">${tr("Время","Time")}</h3><div class="muted" style="font-size:.9rem">${tr("Всего","Total")}: <b class="num">${fmtSec(totalT)}</b> · ${tr("в среднем на вопрос","average per question")}: <b class="num">${fmtSec(Math.round(totalT / rows.length))}</b><br>${tr("Дольше всего","Longest")}: ${slow.map(r => `<button class="linkish" data-n="${rows.indexOf(r)}">№${rows.indexOf(r)+1} (${fmtSec(r.t)})</button>`).join(", ")}</div></div></div>
     <h3>${t("review")}</h3>
     ${mods.map(mi => `<div class="rv-mod"><span class="label">${secOf(mi) === "math" ? "Math" : "Reading & Writing"}${mods.length > 1 ? ` · ${tr("модуль","module")} ${rows.filter(r => r.mod < mi && secOf(r.mod) === secOf(mi)).length ? 2 : 1}` : ""}</span>
-      <div class="navgrid">${rows.map((r, i) => r.mod !== mi ? "" : `<button class="${r.ok ? "right" : "wrong"}${sel === i ? " cur" : ""}" data-n="${i}" title="${r.ok ? "✓" : "✗"}">${i+1}</button>`).join("")}</div></div>`).join("")}
+      <div class="navgrid">${rows.map((r, i) => r.mod !== mi ? "" : `<button class="${r.ok ? "right" : "wrong"}${sel === i ? " cur" : ""}" data-n="${i}" title="${r.ok ? t("correct") : t("incorrect")}">${i+1}</button>`).join("")}</div></div>`).join("")}
     ${review}
     ${fresh ? `<div class="actions"><button class="btn primary" id="again">${tr("К выбору теста","Choose another test")}</button></div>` : ""}</div>`;
   math(el);

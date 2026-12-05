@@ -6,6 +6,9 @@
 <title>SAT Prep — бесплатная подготовка к цифровому SAT</title>
 <meta name="description" content="2650 задач с разборами на русском и английском, адаптивные тесты с баллом 200–800 и полноразмерные пробники. Бесплатно.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%231c1917%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2238%22%20text-anchor%3D%22middle%22%20font-family%3D%22Inter%2CArial%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2225%22%20fill%3D%22%23fafaf9%22%20letter-spacing%3D%22-1%22%3E1600%3C/text%3E%3Crect%20x%3D%2212%22%20y%3D%2245%22%20width%3D%2240%22%20height%3D%225%22%20rx%3D%222.5%22%20fill%3D%22%233b82f6%22/%3E%3C/svg%3E">
+<meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0a09" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
 <script>
 /* Old links to the trainer (/#practice, /#test, /#progress) keep working. */
 (function(){ var h = location.hash; if (/^#(practice|test|progress)$/.test(h)) location.replace("app.html" + h); })();
@@ -135,9 +138,36 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
   .cta .btn{flex:1}
   .score{position:static;margin-top:12px}
 }
+
+/* refinements: browser chrome, editorial lists, no side stripes */
+html{accent-color:var(--accent);scroll-padding-top:72px;-webkit-tap-highlight-color:transparent}
+::selection{background:color-mix(in srgb,var(--accent) 24%,transparent)}
+a,button{touch-action:manipulation}
+p{text-wrap:pretty}
+.skip{position:absolute;left:12px;top:-60px;z-index:10;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:600}
+.skip:focus{top:12px}
+header{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
+.facts{font-size:.9rem;color:var(--faint);margin-top:16px}
+.qcard{box-shadow:0 18px 40px -28px rgba(28,25,23,.35)}
+.score{box-shadow:0 18px 40px -24px rgba(28,25,23,.4)!important;border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.split{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:56px;align-items:start}
+.split .sh{position:sticky;top:96px;margin:0}
+.flist{margin:0;display:flex;flex-direction:column}
+.flist div{padding:22px 0;border-top:1px solid var(--line)} .flist div:last-child{border-bottom:1px solid var(--line)}
+.flist dt{font-weight:600;font-size:1.12rem;letter-spacing:-.01em}
+.flist dd{margin:6px 0 0;color:var(--muted);max-width:38em}
+.modes{grid-template-columns:repeat(2,1fr);gap:0;border-top:1px solid var(--line)}
+.mode{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:24px 24px 24px 0;display:grid;grid-template-columns:8.5em minmax(0,1fr);column-gap:16px;align-items:baseline}
+.mode:nth-child(even){padding-left:24px;border-left:1px solid var(--line)}
+.mode.main{box-shadow:none}
+.mode .time{grid-row:span 2;font-size:1.05rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent);margin:0}
+.mode h3{font-size:1.05rem} .mode p{margin-top:4px}
+@media (max-width:920px){ .split{grid-template-columns:minmax(0,1fr);gap:24px} .split .sh{position:static} .modes{grid-template-columns:minmax(0,1fr)} .mode:nth-child(even){padding-left:0;border-left:0} }
+@media (max-width:600px){ .mode{grid-template-columns:minmax(0,1fr)} .mode .time{grid-row:auto} }
 </style>
 </head>
 <body>
+<a class="skip" href="#main">К содержанию</a>
 <header><div class="wrap bar">
   <a class="brand" href="./" aria-label="SAT Prep — на главную">
     <svg viewBox="0 0 64 34" aria-hidden="true"><text x="0" y="22" class="lm-num">1600</text><rect x="1" y="27" width="56" height="4" rx="2" class="lm-bar"/></svg>
@@ -147,14 +177,13 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
   <a class="btn primary" href="app.html#practice">Начать</a>
 </div></header>
 
-<main>
+<main id="main">
   <div class="wrap hero">
     <div>
-      <span class="eyebrow"><i></i>Бесплатно · цифровой SAT 2026</span>
       <h1>Готовься к SAT так, будто это <em>уже экзамен</em></h1>
       <p class="lead">2 650 задач с разборами на русском и английском, адаптивные тесты с баллом 200–800 и полноразмерные пробники в формате настоящего SAT.</p>
       <div class="cta"><a class="btn primary" href="app.html#practice">Начать решать →</a><a class="btn" href="app.html#test">Пройти пробник</a></div>
-      <p class="note">Без регистрации. Войдите через Google, чтобы прогресс сохранялся на всех устройствах.</p>
+      <p class="facts">Бесплатно · без регистрации · разборы на русском и английском</p>
     </div>
     <div class="visual" aria-hidden="true">
       <div class="qcard">
@@ -170,39 +199,29 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
     </div>
   </div>
 
-  <div class="wrap">
-    <div class="stats">
-      <div class="stat"><b>2 650</b><span>задач с разборами</span></div>
-      <div class="stat"><b>2</b><span>полноразмерных пробника</span></div>
-      <div class="stat"><b>400–1600</b><span>шкала баллов как на SAT</span></div>
-      <div class="stat"><b>RU · EN</b><span>объяснения на двух языках</span></div>
-    </div>
-  </div>
-
-  <section id="features"><div class="wrap">
-    <div class="sh"><p class="k">Возможности</p><h2>Всё, чтобы готовиться системно, а не наугад</h2><p>Тренажёр повторяет формат цифрового SAT и показывает, где именно вы теряете баллы.</p></div>
-    <div class="features">
-      <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/></svg></div><h3>Практика по темам</h3><p>Фильтры по разделу, теме, сложности и статусу. Ответ проверяется сразу, разбор — в один клик.</p></div>
-      <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="8"/></svg></div><h3>Адаптивный тест как в Bluebook</h3><p>Два модуля: второй становится сложнее или легче по итогам первого. Таймер, отметки «вернуться позже», Desmos.</p></div>
-      <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></div><h3>Полноразмерные пробники</h3><p>По 120 вопросов в порядке настоящего теста. Фиксированный набор — удобно сравнивать попытки.</p></div>
-      <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg></div><h3>Балл и аналитика</h3><p>Итог 400–1600, разбивка по разделам, сложности и времени на каждый вопрос. История всех попыток.</p></div>
-      <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/><path d="M18 15l3 3-3 3"/></svg></div><h3>Задачи с графиками и текстами</h3><p>Параболы, scatterplot, таблицы и чертежи в Math; тексты, пары Text 1/Text 2 и литература в English.</p></div>
-      <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="4"/><path d="M17 11a3 3 0 1 0 0-6M3 20c0-3 3-5 6-5s6 2 6 5M17 15c2 0 4 1.5 4 4"/></svg></div><h3>Кабинет преподавателя</h3><p>Ученики, их баллы, слабые темы и разбор каждого теста по вопросам — в одном месте.</p></div>
-    </div>
+  <section id="features"><div class="wrap split">
+    <div class="sh"><h2>Всё, чтобы готовиться системно, а не наугад</h2><p>Тренажёр повторяет формат цифрового SAT и показывает, где именно вы теряете баллы.</p></div>
+    <dl class="flist">
+      <div><dt>2 650 задач с разборами</dt><dd>Алгебра, функции, данные, геометрия; тексты, грамматика, связки. Фильтры по теме, сложности и своим ошибкам.</dd></div>
+      <div><dt>Адаптивный тест как в Bluebook</dt><dd>Второй модуль становится сложнее или легче по итогам первого. Таймер, отметки «вернуться позже», Desmos.</dd></div>
+      <div><dt>Полноразмерные пробники</dt><dd>По 120 вопросов в порядке настоящего теста. Набор фиксированный, поэтому попытки можно честно сравнивать.</dd></div>
+      <div><dt>Задачи с графиками и текстами</dt><dd>Параболы, диаграммы рассеяния, таблицы и чертежи; пары текстов и литературные отрывки.</dd></div>
+      <div><dt>Балл и разбор каждой ошибки</dt><dd>Итог 400–1600, разбивка по разделам, сложности и времени на вопрос. История всех попыток.</dd></div>
+    </dl>
   </div></section>
 
   <section id="tests"><div class="wrap">
-    <div class="sh"><p class="k">Тесты</p><h2>Выберите, сколько у вас времени</h2><p>Каждый режим заканчивается результатом в формате SAT и разбором ошибок.</p></div>
+    <div class="sh"><h2>Выберите, сколько у вас времени</h2><p>Каждый режим заканчивается результатом в формате SAT и разбором ошибок.</p></div>
     <div class="modes">
-      <div class="mode main"><h3>Полный SAT</h3><p class="time">2:14</p><p>Reading &amp; Writing и Math, перерыв 10 минут, итог 400–1600.</p></div>
-      <div class="mode"><h3>Только Reading &amp; Writing</h3><p class="time">1:04</p><p>2 адаптивных модуля по 27 вопросов, балл 200–800.</p></div>
-      <div class="mode"><h3>Только Math</h3><p class="time">1:10</p><p>2 адаптивных модуля по 22 вопроса, Desmos разрешён.</p></div>
-      <div class="mode"><h3>Быстрый модуль</h3><p class="time">0:35</p><p>Один модуль, когда есть всего полчаса.</p></div>
+      <div class="mode main"><span class="time">2 ч 14 мин</span><h3>Полный SAT</h3><p>Reading &amp; Writing и Math, перерыв 10 минут, итог 400–1600.</p></div>
+      <div class="mode"><span class="time">1 ч 10 мин</span><h3>Только Math</h3><p>Два адаптивных модуля по 22 вопроса, Desmos разрешён.</p></div>
+      <div class="mode"><span class="time">1 ч 4 мин</span><h3>Только Reading &amp; Writing</h3><p>Два адаптивных модуля по 27 вопросов, балл 200–800.</p></div>
+      <div class="mode"><span class="time">35 мин</span><h3>Быстрый модуль</h3><p>Один модуль, когда есть всего полчаса.</p></div>
     </div>
   </div></section>
 
   <section id="how"><div class="wrap">
-    <div class="sh"><p class="k">Как это работает</p><h2>Три шага до своего балла</h2></div>
+    <div class="sh"><h2>Три шага до своего балла</h2></div>
     <div class="steps">
       <div class="step"><h3>Пройдите пробник</h3><p>Узнайте стартовый балл и маршрут: где вы уже сильны, а где теряете больше всего.</p></div>
       <div class="step"><h3>Тренируйте слабые темы</h3><p>Прогресс подсказывает темы с низкой точностью — решайте именно их, с разбором каждой ошибки.</p></div>
@@ -213,7 +232,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
   <section><div class="wrap">
     <div class="band">
       <div>
-        <div class="sh" style="margin:0"><p class="k">Для преподавателей</p><h2>Видно, кто растёт, а кто застрял</h2></div>
+        <div class="sh" style="margin:0"><h2>Для преподавателя: видно, кто растёт, а кто застрял</h2></div>
         <ul>
           <li>Оценка SAT и лучший результат каждого ученика</li>
           <li>Разбор любого теста: ответ ученика, правильный ответ, время</li>
@@ -234,7 +253,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
   </div></section>
 
   <section id="faq"><div class="wrap">
-    <div class="sh"><p class="k">Вопросы</p><h2>Коротко о главном</h2></div>
+    <div class="sh"><h2>Коротко о главном</h2></div>
     <div class="faq">
       <details><summary>Это бесплатно?</summary><p>Да, полностью. Регистрация не нужна — вход через Google только для сохранения прогресса.</p></details>
       <details><summary>Это официальные задачи SAT?</summary><p>Нет. Все задачи оригинальные и написаны по спецификации цифрового SAT. Официальные материалы College Board бесплатно доступны в Bluebook — ссылки есть в тренажёре.</p></details>
