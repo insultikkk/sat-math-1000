@@ -716,6 +716,7 @@ window.addEventListener("beforeunload", e => { if (testActive()) { e.preventDefa
 
 /* ---------- confirmation dialog ---------- */
 function modal(title, text, buttons){
+  const opener = document.activeElement;
   closeModal();
   const ov = document.createElement("div"); ov.className = "modal-bg"; ov.id = "modal";
   ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mdl-t"><h2 id="mdl-t">${title}</h2><div class="modal-text">${text}</div>
@@ -724,11 +725,23 @@ function modal(title, text, buttons){
   const cancel = buttons.find(b => b.cancel) || buttons[buttons.length - 1];
   ov.querySelectorAll("[data-i]").forEach(b => b.addEventListener("click", () => { closeModal(); const f = buttons[+b.dataset.i].onClick; if (f) f(); }));
   ov.addEventListener("click", e => { if (e.target === ov) { closeModal(); if (cancel.onClick) cancel.onClick(); } });
-  ov._key = e => { if (e.key === "Escape") { closeModal(); if (cancel.onClick) cancel.onClick(); } };
+  ov._opener = opener;
+  ov._key = e => {
+    if (e.key === "Escape") { closeModal(); if (cancel.onClick) cancel.onClick(); return; }
+    if (e.key === "Tab") {   /* keep focus inside the dialog */
+      const f = [...ov.querySelectorAll("button")]; const i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+    }
+  };
   document.addEventListener("keydown", ov._key);
   (ov.querySelector(".btn.primary") || ov.querySelector("[data-i]")).focus();
 }
-function closeModal(){ const ov = document.getElementById("modal"); if (ov) { document.removeEventListener("keydown", ov._key); ov.remove(); } }
+function closeModal(){
+  const ov = document.getElementById("modal"); if (!ov) return;
+  document.removeEventListener("keydown", ov._key); ov.remove();
+  const o = ov._opener; if (o && o.isConnected && o.focus) o.focus();   /* return focus to the control that opened it */
+}
 function abortTest(){ T = null; clearInterval(tick.h); saveRun(); RV.sel = null; }
 function confirmLeave(onLeave){
   modal(tr("Выйти из теста?","Leave the test?"),
@@ -818,7 +831,7 @@ function renderSheet(){
     }).join("")}</ul>`;
   } else {
     const ok = P.checked ? (P.lastOk ? "right" : "wrong") : "";
-    body = `<div class="grid-in"><input id="grid-input" class="${ok}" inputmode="decimal" autocomplete="off" placeholder="${t("gridPh")}" value="${esc(P.gridVal)}" ${P.checked ? "disabled" : ""} aria-label="${t("gridPh")}"></div><div class="hint muted" id="grid-msg">${t("gridHint")}</div>`;
+    body = `<div class="grid-in"><input id="grid-input" class="${ok}" inputmode="decimal" autocomplete="off" placeholder="${t("gridPh")}" value="${esc(P.gridVal)}" ${P.checked ? "disabled" : ""} aria-label="${t("gridPh")}"></div><div class="hint muted" id="grid-msg" role="status" aria-live="polite">${t("gridHint")}</div>`;
   }
   let verdict = "";
   if (P.checked) {
