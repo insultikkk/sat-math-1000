@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SAT Prep 2000</title>
+<title>SAT Prep</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%231c1917%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2238%22%20text-anchor%3D%22middle%22%20font-family%3D%22Inter%2CArial%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2225%22%20fill%3D%22%23fafaf9%22%20letter-spacing%3D%22-1%22%3E1600%3C/text%3E%3Crect%20x%3D%2212%22%20y%3D%2245%22%20width%3D%2240%22%20height%3D%225%22%20rx%3D%222.5%22%20fill%3D%22%233b82f6%22/%3E%3C/svg%3E">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Source+Serif+4:opsz,wght@8..60,400;600&display=swap">
@@ -192,6 +193,13 @@ a.ext{color:var(--ink);font-size:.86rem}
 .pt-btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
 .pt-btn{display:flex;flex-direction:column;gap:2px;text-align:left;border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--soft)}
 .pt-btn:hover{border-color:var(--accent)}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--f-body)!important;font-style:normal!important}
+.logo-mark{width:54px;height:29px;display:block;flex:none}
+.lm-num{font:700 21px var(--f-body);fill:var(--ink);letter-spacing:-.04em}
+.lm-bar{fill:var(--accent)}
+.logo-word{display:flex;flex-direction:column;line-height:1;font-size:.78rem;letter-spacing:.01em}
+.logo-word b{font-weight:650;color:var(--ink)} .logo-word span{color:var(--muted);font-weight:500}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .modal-bg{position:fixed;inset:0;z-index:200;background:rgba(12,10,9,.55);display:grid;place-items:center;padding:16px}
 .modal{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;max-width:380px;width:100%;padding:16px 16px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 20px 50px -20px rgba(0,0,0,.5)}
 .modal h2{font-size:1.05rem}
@@ -367,7 +375,7 @@ svg.fig .bar{fill:var(--accent);opacity:.75}
 <div class="aurora" aria-hidden="true"></div>
 </head><body>
 <header><div class="wrap bar">
-  <div class="brand"><span class="pencil" aria-hidden="true"></span><span id="brand-name">SAT Math 1000</span></div>
+  <div class="brand" aria-label="SAT Prep"><svg class="logo-mark" viewBox="0 0 64 34" aria-hidden="true"><text x="0" y="22" class="lm-num">1600</text><rect x="1" y="27" width="56" height="4" rx="2" class="lm-bar"/></svg><span class="logo-word"><b>sat</b><span>prep</span></span><span id="brand-name" class="sr-only">SAT Prep</span></div>
   <div class="worlds" role="group" aria-label="Subject">
     <button class="world-btn" id="world-math" data-world="math" aria-pressed="true" type="button"><span class="wi" aria-hidden="true">∑</span>Math</button>
     <button class="world-btn" id="world-english" data-world="english" aria-pressed="false" type="button"><span class="wi" aria-hidden="true">Aa</span>English</button>
@@ -457,8 +465,8 @@ const DOMAINS = {
 };
 const worldDomains = () => Object.keys(DOMAINS).filter(k => DOMAINS[k].w === S.world);
 const WORLD = {
-  math:{mix:{algebra:8, advanced:8, psda:3, geometry:3}, minutes:35, title:"SAT Math 1000"},
-  english:{mix:{craft:7, info:7, conventions:7, expression:6}, minutes:32, title:"SAT English 1000"}
+  math:{mix:{algebra:8, advanced:8, psda:3, geometry:3}, minutes:35, title:"SAT Prep · Math"},
+  english:{mix:{craft:7, info:7, conventions:7, expression:6}, minutes:32, title:"SAT Prep · English"}
 };
 const TOPICS = {
   linear_equations:["Линейные уравнения","Linear equations"], linear_inequalities:["Линейные неравенства","Linear inequalities"],
@@ -1303,7 +1311,7 @@ function offerTransfer(){
 function applyWorld(w){
   document.documentElement.dataset.world = w;
   document.querySelectorAll(".world-btn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.world === w)));
-  document.getElementById("brand-name").textContent = WORLD[w].title;
+  
   document.title = WORLD[w].title;
 }
 function setWorld(w){
