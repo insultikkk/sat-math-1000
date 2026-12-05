@@ -192,6 +192,15 @@ a.ext{color:var(--ink);font-size:.86rem}
 .pt-btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
 .pt-btn{display:flex;flex-direction:column;gap:2px;text-align:left;border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--soft)}
 .pt-btn:hover{border-color:var(--accent)}
+.modal-bg{position:fixed;inset:0;z-index:200;background:rgba(12,10,9,.55);display:grid;place-items:center;padding:16px}
+.modal{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;max-width:460px;width:100%;padding:22px 22px 18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px -20px rgba(0,0,0,.5)}
+.modal h2{font-size:1.2rem}
+.modal-text p{margin:0 0 8px;color:var(--muted);line-height:1.55} .modal-text b{color:var(--ink)}
+.modal-list{margin:0 0 10px;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.modal-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.btn.danger{color:var(--bad);border-color:var(--line)}
+.btn.danger:hover{border-color:var(--bad)}
+@media (max-width:520px){ .modal-btns{flex-direction:column-reverse} .modal-btns .btn{width:100%;padding:11px 14px} }
 .official{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 .official a{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--ink);background:var(--card)}
 .official a:hover{border-color:var(--accent)}
@@ -658,7 +667,46 @@ function route(){
   document.querySelectorAll("nav.tabs a").forEach(a => { if (a.dataset.route === r) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
   ({practice:renderPractice, test:renderTest, progress:renderProgress})[r]();
 }
-window.addEventListener("hashchange", route);
+/* Leaving the test view while a test runs needs confirmation; the test keeps running (timer included) unless aborted. */
+let lastRoute = null, leaveOK = false;
+function curRoute(){ const r = (location.hash || "").slice(1); return views.includes(r) ? r : "practice"; }
+window.addEventListener("hashchange", () => {
+  const to = curRoute();
+  if (lastRoute === "test" && to !== "test" && testActive() && !leaveOK) {
+    history.replaceState(null, "", "#test");
+    confirmLeave(() => { leaveOK = true; location.hash = to; });
+    return;
+  }
+  leaveOK = false; route();
+});
+const _route = route;
+route = function(){ lastRoute = curRoute(); _route(); };
+window.addEventListener("beforeunload", e => { if (testActive()) { e.preventDefault(); e.returnValue = ""; } });
+
+/* ---------- confirmation dialog ---------- */
+function modal(title, text, buttons){
+  closeModal();
+  const ov = document.createElement("div"); ov.className = "modal-bg"; ov.id = "modal";
+  ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mdl-t"><h2 id="mdl-t">${title}</h2><div class="modal-text">${text}</div>
+    <div class="modal-btns">${buttons.map((b, i) => `<button class="btn ${b.cls || ""}" data-i="${i}" type="button">${b.label}</button>`).join("")}</div></div>`;
+  document.body.appendChild(ov);
+  const cancel = buttons.find(b => b.cancel) || buttons[buttons.length - 1];
+  ov.querySelectorAll("[data-i]").forEach(b => b.addEventListener("click", () => { closeModal(); const f = buttons[+b.dataset.i].onClick; if (f) f(); }));
+  ov.addEventListener("click", e => { if (e.target === ov) { closeModal(); if (cancel.onClick) cancel.onClick(); } });
+  ov._key = e => { if (e.key === "Escape") { closeModal(); if (cancel.onClick) cancel.onClick(); } };
+  document.addEventListener("keydown", ov._key);
+  (ov.querySelector(".btn.primary") || ov.querySelector("[data-i]")).focus();
+}
+function closeModal(){ const ov = document.getElementById("modal"); if (ov) { document.removeEventListener("keydown", ov._key); ov.remove(); } }
+function abortTest(){ T = null; clearInterval(tick.h); saveRun(); RV.sel = null; }
+function confirmLeave(onLeave){
+  modal(tr("Выйти из теста?","Leave the test?"),
+    `<p>${tr("Тест не будет поставлен на паузу: <b>таймер продолжит идти</b>, пока вас нет. Вернуться можно на вкладку «Тест».","The test will not pause: <b>the timer keeps running</b> while you're away. You can come back on the Test tab.")}</p>
+     <p>${tr("Если прервать тест, ответы не сохранятся и результата не будет.","If you abandon the test, your answers are discarded and no score is recorded.")}</p>`,
+    [{label: tr("Остаться в тесте","Stay in the test"), cls: "primary", cancel: true},
+     {label: tr("Выйти, тест продолжится","Leave, keep the test running"), onClick: onLeave},
+     {label: tr("Прервать тест","Abandon the test"), cls: "danger", onClick: () => { abortTest(); onLeave(); }}]);
+}
 
 function setLang(l){
   S.lang = l; save();
@@ -966,6 +1014,7 @@ function finishTest(){
   T.phase = "done"; T.rec = rec; clearInterval(tick.h); saveRun();
   render2();
 }
+function bindExit(el){ const b = el.querySelector("#t-exit"); if (b) b.addEventListener("click", () => confirmLeave(() => { leaveOK = true; location.hash = "practice"; if (!testActive()) render2(); })); }
 function render2(){ if (!document.getElementById("view-test").hidden) renderTest(); }
 
 function modeCard(mode){
@@ -980,6 +1029,18 @@ function modeCard(mode){
   const best = mine.length ? Math.max(...mine.map(x => totalScore(x))) : null;
   return `<button class="mode ${mode === "full" ? "big" : ""}" data-mode="${mode}" type="button"><span class="mode-t">${info[0]}</span><span class="mode-d">${info[1]}</span>
     <span class="mode-f"><span class="num">${info[2]}</span>${best !== null ? `<span class="num">${tr("лучший","best")}: ${best}</span>` : ""}</span></button>`;
+}
+const qWord = n => (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? "вопроса" : n % 10 === 1 && n % 100 !== 11 ? "вопрос" : "вопросов";
+function confirmStart(mode, pt){
+  const secs = mode === "full" ? ["english","math"] : mode === "quick" ? [S.world] : [mode];
+  const two = mode !== "quick";
+  const lines = secs.map(w => { const n = pt ? (w === "math" ? 27 : 33) : Object.values(SEC[w].mix).reduce((a, b) => a + b, 0), min = pt ? PT_MIN[w] : SEC[w].minutes;
+    return `<li><b>${w === "math" ? "Math" : "Reading & Writing"}</b>: ${two ? tr(`2 модуля × ${n} ${qWord(n)}, по ${min} мин`, `2 modules × ${n} questions, ${min} min each`) : tr(`${n} ${qWord(n)} за ${min} мин`, `${n} questions in ${min} min`)}</li>`; }).join("");
+  const name = pt ? `${tr("Пробник","Practice test")} ${pt} · ${mode === "full" ? tr("полный","full") : mode === "english" ? "Reading & Writing" : "Math"}` : ({full: tr("Полный SAT","Full SAT"), english: "Reading & Writing", math: "Math", quick: tr("Быстрый модуль","Quick module")})[mode];
+  modal(tr(`Начать: ${name}?`, `Start: ${name}?`),
+    `<ul class="modal-list">${lines}${secs.length > 1 ? `<li>${tr("между разделами перерыв 10 минут","a 10-minute break between sections")}</li>` : ""}</ul>
+     <p>${tr("Таймер запустится сразу и <b>не останавливается</b>, даже если закрыть вкладку. Вернуться к завершённому модулю нельзя. Найдите тихое место и выделите время.","The timer starts immediately and <b>does not stop</b>, even if you close the tab. You can't return to a finished module. Find a quiet place and set aside the time.")}</p>`,
+    [{label: tr("Начать тест","Start the test"), cls: "primary", onClick: () => startTest(mode, pt)}, {label: tr("Отмена","Cancel"), cancel: true}]);
 }
 function ptCard(n){
   const best = sec => { const xs = S.tests.filter(x => x.pt === +n && x.sc && (sec === "full" ? x.w === "full" : x.w === sec)); return xs.length ? Math.max(...xs.map(x => sec === "full" ? totalScore(x) : (x.sc.rw || x.sc.m))) : null; };
@@ -1000,7 +1061,7 @@ function renderTest(){
       <div class="modes">${["full","english","math","quick"].map(modeCard).join("")}</div>
       ${Object.keys(PTS).map(ptCard).join("")}
       <p class="muted hint" style="margin:0">${tr("Хотите официальные задачи? Смотрите блок «Официальные материалы» на вкладке «Прогресс».","Want official questions? See “Official materials” on the Progress tab.")}</p></div>`;
-    el.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => startTest(b.dataset.mode, +b.dataset.pt || 0)));
+    el.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => confirmStart(b.dataset.mode, +b.dataset.pt || 0)));
     return;
   }
   if (T.phase === "done") return renderReview(el, T.rec, true);
@@ -1010,7 +1071,8 @@ function renderTest(){
     el.innerHTML = `<div class="panel intro">${T.timeUp ? `<p class="verdict no" style="margin:0">${t("timeUp").split("—")[0]}</p>` : ""}
       <span class="label">${esc(sec.name)}</span><h1>${tr("Модуль 1 завершён","Module 1 complete")}</h1>
       <p class="muted" style="margin:0">${T.pt ? tr("Вернуться к модулю 1 нельзя — как на настоящем экзамене. Таймер модуля 2 начнётся, когда вы нажмёте кнопку.","You can't return to module 1, just like the real exam. Module 2's timer starts when you press the button.") : tr("Вернуться к модулю 1 нельзя — как на настоящем экзамене. Модуль 2 подбирается по вашим ответам. Таймер начнётся, когда вы нажмёте кнопку.","You can't return to module 1, just like the real exam. Module 2 is chosen based on your answers. Its timer starts when you press the button.")}</p>
-      <div><button class="btn primary" id="go-m2">${tr("Начать модуль 2","Start module 2")} →</button></div></div>`;
+      <div class="actions"><button class="btn primary" id="go-m2">${tr("Начать модуль 2","Start module 2")} →</button><button class="btn" id="t-exit" type="button">${tr("Выйти","Exit")}</button></div></div>`;
+    bindExit(el);
     el.querySelector("#go-m2").addEventListener("click", startModule2);
     return;
   }
@@ -1018,7 +1080,8 @@ function renderTest(){
     el.innerHTML = `<div class="panel intro"><span class="label">${tr("Перерыв","Break")}</span><h1>${tr("Перерыв 10 минут","10-minute break")}</h1>
       <p class="muted" style="margin:0">${tr(`Раздел Reading and Writing завершён. Дальше — Math: 2 модуля по ${T.pt ? "27 вопросов" : "22 вопроса"}. Можно продолжить раньше.`, `Reading and Writing is done. Next: Math, 2 modules of ${T.pt ? 27 : 22} questions. You can resume early.`)}</p>
       <div class="timer big" id="timer">${fmtTime(T.breakEnd - Date.now())}</div>
-      <div><button class="btn primary" id="end-break">${tr("Продолжить к Math","Resume: Math")} →</button></div></div>`;
+      <div class="actions"><button class="btn primary" id="end-break">${tr("Продолжить к Math","Resume: Math")} →</button><button class="btn" id="t-exit" type="button">${tr("Выйти","Exit")}</button></div></div>`;
+    bindExit(el);
     el.querySelector("#end-break").addEventListener("click", endBreak);
     return;
   }
@@ -1032,6 +1095,7 @@ function renderTest(){
     <div class="testbar"><span class="label">${esc(head)}</span>
       <span class="timer ${T.hide ? "masked" : ""}" id="timer">${fmtTime(m.end - Date.now())}</span>
       <button class="btn small" id="hide-t" type="button">${T.hide ? tr("Показать","Show") : tr("Скрыть","Hide")}</button><span class="spacer"></span>
+      <button class="btn small" id="t-exit" type="button">${tr("Выйти","Exit")}</button>
       ${T.confirm ? `<span class="inline-confirm"><span>${t("confirmFinish")(unanswered)}</span><button class="btn primary" id="yes-finish">${t("yesFinish")}</button><button class="btn" id="no-finish">${t("cancel")}</button></span>`
                   : `<button class="btn primary" id="finish">${tr(T.mode !== "quick" && m.k === 0 ? "Завершить модуль" : "Завершить", T.mode !== "quick" && m.k === 0 ? "Finish module" : "Finish")}</button>`}</div>
     <div class="navgrid">${m.ids.map((x, i) => `<button class="${i === T.cur ? "cur " : ""}${m.ans[x] !== undefined && m.ans[x] !== "" ? "done " : ""}${m.flags[x] ? "flag" : ""}" data-n="${i}" aria-label="${i+1}">${i+1}</button>`).join("")}</div>
@@ -1048,11 +1112,17 @@ function renderTest(){
     </div></div>`;
   math(el);
   const goto = n => { stamp(); T.cur = n; T.confirm = false; saveRun(); renderTest(); };
-  const ask = () => { if (unanswered) { T.confirm = true; renderTest(); } else finishModule(); };
+  const lastMod = T.mode === "quick" || (m.k === 1 && T.si === T.secs.length - 1);
+  const ask = () => modal(lastMod ? tr("Завершить тест?","Finish the test?") : tr("Завершить модуль?","Finish this module?"),
+    `${unanswered ? `<p><b>${tr(`Без ответа: ${unanswered}`, `Unanswered: ${unanswered}`)}</b> — ${tr("они будут засчитаны как неверные.","they will be scored as incorrect.")}</p>` : `<p>${tr("Вы ответили на все вопросы.","You have answered every question.")}</p>`}
+     ${m.ids.some(x => m.flags[x]) ? `<p>${tr(`Отмечено «вернуться позже»: ${m.ids.filter(x => m.flags[x]).length}.`, `Marked for review: ${m.ids.filter(x => m.flags[x]).length}.`)}</p>` : ""}
+     <p>${lastMod ? tr("После завершения вы увидите результат. Изменить ответы будет нельзя.","After finishing you'll see your score. You won't be able to change answers.") : tr("Вернуться к этому модулю будет нельзя.","You won't be able to return to this module.")}</p>`,
+    [{label: tr("Вернуться к вопросам","Back to questions"), cls: "primary", cancel: true}, {label: lastMod ? tr("Завершить тест","Finish the test") : tr("Завершить модуль","Finish module"), onClick: finishModule}]);
   el.querySelectorAll(".choice").forEach(b => b.addEventListener("click", () => { m.ans[id] = +b.dataset.c; saveRun(); renderTest(); }));
   const gi = el.querySelector("#test-grid");
   if (gi) { gi.addEventListener("input", e => { m.ans[id] = e.target.value.slice(0, 12); saveRun(); }); gi.addEventListener("change", () => renderTest()); }
   el.querySelectorAll(".navgrid button").forEach(b => b.addEventListener("click", () => goto(+b.dataset.n)));
+  bindExit(el);
   el.querySelector("#hide-t").addEventListener("click", () => { T.hide = !T.hide; saveRun(); renderTest(); });
   el.querySelector("#t-prev").addEventListener("click", () => goto(T.cur - 1));
   el.querySelector("#t-next").addEventListener("click", () => goto(T.cur + 1));
@@ -1317,7 +1387,11 @@ function portal(to){
   const safety = setTimeout(finish, DUR + 700);
   requestAnimationFrame(frame);
 }
-document.querySelectorAll(".world-btn").forEach(b => b.addEventListener("click", () => portal(b.dataset.world)));
+document.querySelectorAll(".world-btn").forEach(b => b.addEventListener("click", () => {
+  const to = b.dataset.world;
+  if (to !== S.world && testActive() && curRoute() === "test") confirmLeave(() => { leaveOK = true; location.hash = "practice"; portal(to); });
+  else portal(to);
+}));
 
 /* filters panel: always open on wide screens (its toggle is hidden there) */
 const wide = matchMedia("(min-width:821px)");
