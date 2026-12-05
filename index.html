@@ -193,14 +193,16 @@ a.ext{color:var(--ink);font-size:.86rem}
 .pt-btn{display:flex;flex-direction:column;gap:2px;text-align:left;border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--soft)}
 .pt-btn:hover{border-color:var(--accent)}
 .modal-bg{position:fixed;inset:0;z-index:200;background:rgba(12,10,9,.55);display:grid;place-items:center;padding:16px}
-.modal{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;max-width:460px;width:100%;padding:22px 22px 18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px -20px rgba(0,0,0,.5)}
-.modal h2{font-size:1.2rem}
-.modal-text p{margin:0 0 8px;color:var(--muted);line-height:1.55} .modal-text b{color:var(--ink)}
+.modal{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;max-width:380px;width:100%;padding:16px 16px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 20px 50px -20px rgba(0,0,0,.5)}
+.modal h2{font-size:1.05rem}
+.modal-text{font-size:.9rem}
+.modal-text p{margin:0 0 6px;color:var(--muted);line-height:1.45} .modal-text p:last-child{margin-bottom:0} .modal-text b{color:var(--ink)}
 .modal-list{margin:0 0 10px;padding-left:18px;display:flex;flex-direction:column;gap:4px}
-.modal-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.modal-btns{display:flex;gap:6px;justify-content:flex-end;margin-top:4px}
+.modal-btns .btn{padding:6px 12px;font-size:.85rem;white-space:nowrap}
 .btn.danger{color:var(--bad);border-color:var(--line)}
 .btn.danger:hover{border-color:var(--bad)}
-@media (max-width:520px){ .modal-btns{flex-direction:column-reverse} .modal-btns .btn{width:100%;padding:11px 14px} }
+@media (max-width:520px){ .modal-btns .btn{flex:1;padding:9px 6px} }
 .official{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 .official a{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--ink);background:var(--card)}
 .official a:hover{border-color:var(--accent)}
@@ -701,11 +703,10 @@ function closeModal(){ const ov = document.getElementById("modal"); if (ov) { do
 function abortTest(){ T = null; clearInterval(tick.h); saveRun(); RV.sel = null; }
 function confirmLeave(onLeave){
   modal(tr("Выйти из теста?","Leave the test?"),
-    `<p>${tr("Тест не будет поставлен на паузу: <b>таймер продолжит идти</b>, пока вас нет. Вернуться можно на вкладку «Тест».","The test will not pause: <b>the timer keeps running</b> while you're away. You can come back on the Test tab.")}</p>
-     <p>${tr("Если прервать тест, ответы не сохранятся и результата не будет.","If you abandon the test, your answers are discarded and no score is recorded.")}</p>`,
-    [{label: tr("Остаться в тесте","Stay in the test"), cls: "primary", cancel: true},
-     {label: tr("Выйти, тест продолжится","Leave, keep the test running"), onClick: onLeave},
-     {label: tr("Прервать тест","Abandon the test"), cls: "danger", onClick: () => { abortTest(); onLeave(); }}]);
+    `<p>${tr("Таймер не остановится. «Прервать» удалит ответы.","The timer keeps running. “Abandon” discards your answers.")}</p>`,
+    [{label: tr("Прервать","Abandon"), cls: "danger", onClick: () => { abortTest(); onLeave(); }},
+     {label: tr("Выйти","Leave"), onClick: onLeave},
+     {label: tr("Остаться","Stay"), cls: "primary", cancel: true}]);
 }
 
 function setLang(l){
