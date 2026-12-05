@@ -317,6 +317,17 @@ details[open] .fs-caret{transform:rotate(180deg)}
 }
 @media (prefers-reduced-motion:no-preference){ .choice,.chip,.btn{transition:background-color .12s,border-color .12s} }
 /* ---- Refinement layer: restraint over decoration ---- */
+/* focus mode: only the question, its timer and navigation */
+html.focus header,html.focus #sync,html.focus #transfer,html.focus .rail,html.focus .keys,html.focus #t-exit{display:none!important}
+html.focus .practice{grid-template-columns:minmax(0,1fr)}
+html.focus .qtext{font-size:1.24rem;max-width:none} html.focus .choice .ct{font-size:1.12rem}
+html.focus main{max-width:880px;padding-top:56px}
+html.focus .sheet,html.focus .panel{border-color:transparent;background:transparent;box-shadow:none}
+#focus-exit{position:fixed;top:12px;right:max(12px,env(safe-area-inset-right,0px));z-index:30;background:var(--card)}
+#focus-exit[hidden]{display:none}
+.focus-btn{margin-left:auto}
+.qhead .focus-btn{margin-left:auto}
+
 /* segmented controls: one sliding thumb per group instead of per-item fills */
 .seg-track{position:relative;isolation:isolate}
 .seg-track::before{content:"";position:absolute;z-index:-1;left:0;top:0;width:var(--w,0);height:var(--h,0);transform:translate(var(--x,0),var(--y,0));
@@ -419,6 +430,7 @@ svg.fig .bar{fill:var(--accent);opacity:.75}
   </div>
 </div></header>
 
+<button id="focus-exit" class="btn small" type="button" data-focus hidden>Выйти из фокуса <span class="kbd">Esc</span></button>
 <main class="wrap">
   <p id="sync" class="sync" aria-live="polite"></p>
   <div id="transfer" class="transfer" role="status" hidden></div>
@@ -450,7 +462,9 @@ const ICON = {
   flag: IC('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'),
   left: IC('<path d="M15 18l-6-6 6-6"/>'),
   check: IC('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
-  x: IC('<path d="M6 6l12 12M18 6L6 18"/>')
+  x: IC('<path d="M6 6l12 12M18 6L6 18"/>'),
+  focus: IC('<path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/>'),
+  unfocus: IC('<path d="M9 4v4a1 1 0 0 1-1 1H4M20 9h-4a1 1 0 0 1-1-1V4M15 20v-4a1 1 0 0 1 1-1h4M4 15h4a1 1 0 0 1 1 1v4"/>')
 };
 
 const I18N = {
@@ -785,6 +799,20 @@ document.querySelectorAll(".worlds, .seg").forEach(g => g.addEventListener("keyd
   const b = [...g.querySelectorAll("button")], i = b.indexOf(document.activeElement); if (i < 0) return;
   e.preventDefault(); const n = b[(i + (e.key === "ArrowRight" ? 1 : b.length - 1)) % b.length]; n.focus(); n.click();
 }));
+/* Focus mode: hides all chrome around the question; also asks for browser fullscreen where allowed (not on iPhone). */
+const isFocus = () => document.documentElement.classList.contains("focus");
+function setFocus(on){
+  document.documentElement.classList.toggle("focus", on);
+  const fx = document.getElementById("focus-exit"); fx.hidden = !on;
+  fx.firstChild.textContent = tr("Выйти из фокуса ", "Exit focus ");
+  const fs = document.fullscreenElement || document.webkitFullscreenElement;
+  if (on && !fs) { const el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen; if (rq) { try { const p = rq.call(el); if (p && p.catch) p.catch(() => {}); } catch (e) {} } }
+  if (!on && fs) { const ex = document.exitFullscreen || document.webkitExitFullscreen; if (ex) { try { const p = ex.call(document); if (p && p.catch) p.catch(() => {}); } catch (e) {} } }
+  route(); window.scrollTo(0, 0);
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-focus]"); if (b) setFocus(!isFocus()); });
+["fullscreenchange", "webkitfullscreenchange"].forEach(ev => document.addEventListener(ev, () => { if (!(document.fullscreenElement || document.webkitFullscreenElement) && isFocus()) setFocus(false); }));
+document.addEventListener("keydown", e => { if (e.key === "Escape" && isFocus() && !document.getElementById("modal")) setFocus(false); });
 function setLang(l){
   S.lang = l; save();
   document.documentElement.lang = l;
@@ -874,7 +902,7 @@ function renderSheet(){
   }
   const exp = (P.checked || P.showExp) ? `<div class="explain"><h3>${t("explanation")}</h3><div>${q.exp[S.lang]}</div></div>` : "";
   sh.innerHTML = `
-    <div class="qhead"><span class="qnum">#${q.id}</span><span class="tag">${esc(domName(q.domain))}</span><span class="tag">${esc(topicName(q.topic))}</span><span class="tag ${q.difficulty}">${t(q.difficulty)}</span>${q.subject === "math" ? `<span class="tag">${q.type === "mc" ? t("mc") : t("grid")}</span>` : ""}${st}</div>
+    <div class="qhead"><span class="qnum">#${q.id}</span><span class="tag">${esc(domName(q.domain))}</span><span class="tag">${esc(topicName(q.topic))}</span><span class="tag ${q.difficulty}">${t(q.difficulty)}</span>${q.subject === "math" ? `<span class="tag">${q.type === "mc" ? t("mc") : t("grid")}</span>` : ""}${st}<button class="btn small focus-btn" type="button" data-focus aria-pressed="${isFocus()}">${isFocus() ? ICON.unfocus : ICON.focus} ${isFocus() ? tr("Выйти из фокуса","Exit focus") : tr("Фокус","Focus")}</button></div>
     <div class="qtext">${q.q}</div>
     ${body}
     ${verdict}
@@ -1172,6 +1200,7 @@ function renderTest(){
     <div class="testbar"><span class="label">${esc(head)}</span>
       <span class="timer ${T.hide ? "masked" : ""}" id="timer">${fmtTime(m.end - Date.now())}</span>
       <button class="btn small" id="hide-t" type="button">${T.hide ? tr("Показать","Show") : tr("Скрыть","Hide")}</button><span class="spacer"></span>
+      <button class="btn small focus-btn" type="button" data-focus aria-pressed="${isFocus()}">${isFocus() ? ICON.unfocus : ICON.focus} ${isFocus() ? tr("Выйти из фокуса","Exit focus") : tr("Фокус","Focus")}</button>
       <button class="btn small" id="t-exit" type="button">${tr("Выйти","Exit")}</button>
       ${T.confirm ? `<span class="inline-confirm"><span>${t("confirmFinish")(unanswered)}</span><button class="btn primary" id="yes-finish">${t("yesFinish")}</button><button class="btn" id="no-finish">${t("cancel")}</button></span>`
                   : `<button class="btn primary" id="finish">${tr(T.mode !== "quick" && m.k === 0 ? "Завершить модуль" : "Завершить", T.mode !== "quick" && m.k === 0 ? "Finish module" : "Finish")}</button>`}</div>
