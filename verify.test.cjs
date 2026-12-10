@@ -11,7 +11,7 @@ const inline = path => [...read(path).matchAll(/<script\b[^>]*>([\s\S]*?)<\/scri
 const [, bank, app] = inline("app.html");
 const appApi = new vm.Script(app.replace(/\}\)\(\);\s*$/, `
   window.api = {C, S, P, cleanProgress, mergeProgress, watch, flush, firebaseInit, resetDeviceProgress,
-    record, persist, loadProfile, startTest, startModule2, finishModule, renderSheet, scoreBlock, modeCard,
+    record, persist, loadProfile, startTest, startModule2, finishModule, renderSheet, renderTest, scoreBlock, modeCard, choiceLabel,
     gridOk, run:()=>T, ignoreRoute:()=>{route=()=>{};}};
 })();`));
 const adminApi = new vm.Script(read("admin.js").replace('if (!window.firebase || !window.FIREBASE_CONFIG)', `
@@ -209,7 +209,7 @@ test("practice labels keep answer text; shortcuts defer to controls, dialogs and
   Object.assign(api.P,{list:[q, window.QUESTIONS[2]],idx:0});
   api.renderSheet();
   assert.match(document.getElementById("sheet").innerHTML, /class="ct">/);
-  assert.doesNotMatch(document.getElementById("sheet").innerHTML, /data-c="\d"[^>]*aria-label=/);
+  assert.deepEqual(choiceNames(document.getElementById("sheet")), ["A: -7", "B: 7", "C: 35", "D: 21/5"]);
   api.P.picked = q.answer;
   const event = key=>({key,target:{closest:()=>null},preventDefault(){this.defaultPrevented=true;},stopPropagation(){this.stopped=true;}});
   const enter = event("Enter");
@@ -228,6 +228,28 @@ test("practice labels keep answer text; shortcuts defer to controls, dialogs and
   assert.ok(arrow.defaultPrevented && arrow.stopped);
   document.emit("keydown",arrow);
   assert.equal(api.P.idx,0);
+});
+
+function choiceNames(element){
+  return [...element.innerHTML.matchAll(/data-c="\d+"[^>]* aria-label="([^"]*)"/g)].map(match => match[1]);
+}
+
+test("test choices name their options independently of KaTeX; all bank labels remove TeX syntax", () => {
+  const {api,window,document} = browser();
+  api.startTest("quick");
+  api.run().mods[0].ids = [1];
+  api.renderTest();
+  assert.deepEqual(choiceNames(document.getElementById("view-test")), ["A: -7", "B: 7", "C: 35", "D: 21/5"]);
+  api.S.lang = "en";
+  assert.equal(api.choiceLabel(0, "good & \"clear\""), "A: good &amp; &quot;clear&quot;");
+  assert.equal(api.choiceLabel(1, "\\(x < -4\\)"), "B: x &lt; -4");
+  assert.equal(api.choiceLabel(2, "\\(4\\sqrt{2}\\)"), "C: 4 times square root of 2");
+  assert.equal(api.choiceLabel(2, "\\(\\frac{4}{\\sqrt{3}}\\)"), "C: 4/(square root of 3)");
+  assert.equal(api.choiceLabel(3, "\\(x^{18}\\)"), "D: x to the power of 18");
+  assert.equal(api.choiceLabel(3, "\\(x^{\\frac{4}{3}}\\)"), "D: x to the power of (4/3)");
+  for (const q of window.QUESTIONS) for (const [i, c] of (q.choices || []).entries()) {
+    assert.doesNotMatch(api.choiceLabel(i, c), /\\[a-z()]+|[{}^]/i, c);
+  }
 });
 
 test("only actual progress queues an activity write; nested records are sanitized and scores escaped", async () => {

@@ -806,6 +806,23 @@ function math(el){
     try { renderMathInElement(el, {delimiters:[{left:"\\(", right:"\\)", display:false}], throwOnError:false}); } catch(e){}
   }
 }
+function choiceLabel(i, choice){
+  const group = s => /^[+-]?[a-z0-9.]+$/i.test(s) ? s : "(" + s + ")";
+  const text = choice.replace(/\\\((.*?)\\\)/g, (_, tex) => {
+    let mathText = tex.replace(/\\(?:left|right)\b/g, "")
+      .replace(/\\(pi|ge|le)\b/g, (_, symbol) => ({pi:"π", ge:"≥", le:"≤"})[symbol]);
+    let previous;
+    do {
+      previous = mathText;
+      mathText = mathText.replace(/(\d)?\\sqrt\{([^{}]+)\}/g, (_, coefficient, n) =>
+        (coefficient ? coefficient + tr(" · ", " times ") : "") + tr("квадратный корень из ", "square root of ") + group(n))
+        .replace(/\^\{([^{}]+)\}/g, (_, n) => tr(" в степени ", " to the power of ") + group(n))
+        .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, (_, a, b) => group(a) + "/" + group(b));
+    } while (mathText !== previous);
+    return mathText;
+  });
+  return esc(LETTERS[i] + ": " + text);
+}
 function gridOk(q, s){ return GridGrade.correct(q.answer, s); }
 
 /* ---------- routing ---------- */
@@ -978,7 +995,7 @@ function renderSheet(){
       let cls = "choice";
       if (P.checked) { if (i === q.answer) cls += " right"; else if (i === P.picked) cls += " wrong"; }
       else if (i === P.picked) cls += " sel";
-      return `<li><button class="${cls}" data-c="${i}" ${P.checked ? "disabled" : ""}><span class="bubble">${LETTERS[i]}</span><span class="ct">${c}</span></button></li>`;
+      return `<li><button class="${cls}" data-c="${i}" aria-label="${choiceLabel(i, c)}" ${P.checked ? "disabled" : ""}><span class="bubble">${LETTERS[i]}</span><span class="ct">${c}</span></button></li>`;
     }).join("")}</ul>`;
   } else {
     const ok = P.checked ? (P.lastOk ? "right" : "wrong") : "";
@@ -1292,7 +1309,7 @@ function renderTest(){
   const unanswered = m.ids.filter(i => m.ans[i] === undefined || m.ans[i] === "").length;
   const last = T.cur === m.ids.length - 1;
   let body;
-  if (q.type === "mc") body = `<ul class="choices">${q.choices.map((c, i) => `<li><button class="choice ${a === i ? "sel" : ""}" data-c="${i}"><span class="bubble">${LETTERS[i]}</span><span class="ct">${c}</span></button></li>`).join("")}</ul>`;
+  if (q.type === "mc") body = `<ul class="choices">${q.choices.map((c, i) => `<li><button class="choice ${a === i ? "sel" : ""}" data-c="${i}" aria-label="${choiceLabel(i, c)}"><span class="bubble">${LETTERS[i]}</span><span class="ct">${c}</span></button></li>`).join("")}</ul>`;
   else body = `<div class="grid-in"><input id="test-grid" inputmode="decimal" autocomplete="off" placeholder="${t("gridPh")}" value="${esc(a || "")}" aria-label="${t("gridPh")}"></div><div class="hint muted">${t("gridHint")}</div>`;
   el.innerHTML = `<div class="panel">
     <div class="testbar"><span class="label">${esc(head)}</span>
