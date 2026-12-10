@@ -102,7 +102,8 @@ function summarizeClean(id, d){
   for (const x of u.tests) u.days[dayKey(x.d)] = (u.days[dayKey(x.d)] || 0) + x.n;
   u.total = u.w.math.n + u.w.english.n; u.correct = u.w.math.c + u.w.english.c; u.issues = d.issues;
   /* latest section scores (from full or single-section tests) give a current estimate */
-  const lastRW = u.tests.find(x => x.sc && x.sc.rw), lastM = u.tests.find(x => x.sc && x.sc.m);
+  const sectionTests = u.tests.filter(x => x.mode !== "quick" && x.sc);
+  const lastRW = sectionTests.find(x => x.sc.rw), lastM = sectionTests.find(x => x.sc.m);
   u.est = lastRW && lastM ? lastRW.sc.rw + lastM.sc.m : null;
   u.estParts = {rw: lastRW ? lastRW.sc.rw : null, m: lastM ? lastM.sc.m : null};
   const fulls = u.tests.filter(x => x.w === "full" && x.sc);
@@ -190,15 +191,7 @@ function meter(c, n){ return `<div class="meter"><i class="g" style="width:${n ?
 function isRight(m, a){
   if (a === null || a === undefined || a === "") return false;
   if (m.type === "mc") return a === m.ans;
-  const t = String(a).trim().replace(/[\s$%]/g, "").replace(/[\u2212\u2013]/g, "-").replace(/^\+/, "");
-  return [t.replace(/,/g, ""), t.replace(",", ".")].some(s => {   // same rule as the trainer: thousands or decimal comma
-    const f = s.match(/^(-?\d+)\/(\d+)$/);
-    const v = f ? (+f[2] ? +f[1] / +f[2] : NaN) : /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? parseFloat(s) : NaN;
-    if (!Number.isFinite(v)) return false;
-    if (Math.abs(v - m.ans) < 1e-9) return true;
-    const dp = f ? 0 : (s.split(".")[1] || "").length;
-    return dp >= 3 && Math.abs(v - m.ans) < Math.pow(10, -dp) * 1.01;
-  });
+  return GridGrade.correct(m.ans, a);
 }
 const showAns = (m, a) => a === null || a === undefined || a === "" ? '<span class="muted">нет ответа</span>' : m.type === "mc" ? (isInt(a, 0, 3) ? LET[a] : "?") : esc(a);
 const rightAns = m => m.type === "mc" ? LET[m.ans] : esc(m.disp);
@@ -231,7 +224,7 @@ function render(){
     </div>
     <section class="panel">
       <div class="panel-head"><h2>Ученики</h2>${demo ? "" : `<button class="btn" id="demo-on" type="button">Демо</button>`}<span class="muted" style="font-size:.85rem">Нажмите на строку — откроется подробная аналитика</span></div>
-      ${users.length ? `<div class="tablewrap"><table><thead><tr>${COLS.map(([k, l]) => `<th data-k="${k}" ${k === sortKey ? `aria-sort="${sortDir > 0 ? "ascending" : "descending"}"` : ""}>${l}</th>`).join("")}</tr></thead><tbody>
+      ${users.length ? `<div class="tablewrap"><table><thead><tr>${COLS.map(([k, l]) => `<th data-k="${k}" ${k === sortKey ? `aria-sort="${sortDir > 0 ? "ascending" : "descending"}"` : ""}><button type="button" class="table-control">${l}</button></th>`).join("")}</tr></thead><tbody>
       ${list.map(u => `<tr data-id="${esc(u.id)}" aria-selected="${sel === u.id}" tabindex="0">
           <td><div class="who"><b>${esc(u.name || "Без имени")}</b><small>${esc(u.email || u.id.slice(0, 8) + "…")}</small>${u.issues ? `<span class="pill warn">некорректные данные: ${esc(u.issues)}</span>` : ""}</div></td>
           <td class="n">${esc(u.w.math.n)}${u.w.math.n ? ` · <span class="${accCls(pct(u.w.math.c, u.w.math.n))}">${esc(pct(u.w.math.c, u.w.math.n))}%</span>` : ""}</td>
@@ -244,15 +237,23 @@ function render(){
     ${sel && users.find(u => u.id === sel) ? detail(users.find(u => u.id === sel)) : ""}
     ${hard.length ? `<section class="panel"><div class="panel-head"><h2>Самые трудные задачи</h2><span class="muted" style="font-size:.85rem">чаще всего ошибаются (минимум 2 попытки)</span></div>
       <div class="tablewrap"><table><thead><tr><th>Задача</th><th>Тема</th><th>Ошибок</th><th></th></tr></thead><tbody>
-      ${hard.map(([qid, s, r]) => { const m = QD.get(qid); return `<tr data-hard="${esc(qid)}" aria-selected="${hardSel === qid}"><td class="n">#${esc(qid)} · ${m.s === "math" ? "Math" : "English"}</td><td>${esc(TOP[m.t] || m.t)} <span class="tag ${m.dif}">${esc(DIFN[m.dif])}</span></td><td class="n"><span class="acc-bad">${esc(Math.round(100 * r))}%</span> <span class="muted">(${esc(s.w)}/${esc(s.n)})</span></td><td>${hardSel === qid ? "▲" : "▼"}</td></tr>${hardSel === qid ? `<tr class="noclick"><td colspan="4">${qCard(m)}</td></tr>` : ""}`; }).join("")}
+      ${hard.map(([qid, s, r]) => { const m = QD.get(qid); return `<tr data-hard="${esc(qid)}" aria-selected="${hardSel === qid}"><td class="n">#${esc(qid)} · ${m.s === "math" ? "Math" : "English"}</td><td>${esc(TOP[m.t] || m.t)} <span class="tag ${m.dif}">${esc(DIFN[m.dif])}</span></td><td class="n"><span class="acc-bad">${esc(Math.round(100 * r))}%</span> <span class="muted">(${esc(s.w)}/${esc(s.n)})</span></td><td><button type="button" class="table-control" aria-expanded="${hardSel === qid}" aria-label="Разбор задачи №${esc(qid)}">${hardSel === qid ? "▲" : "▼"}</button></td></tr>${hardSel === qid ? `<tr class="noclick"><td colspan="4">${qCard(m)}</td></tr>` : ""}`; }).join("")}
       </tbody></table></div></section>` : ""}`;
   const on = document.getElementById("demo-on"); if (on) on.addEventListener("click", startDemo);
   const off = document.getElementById("demo-off"); if (off) off.addEventListener("click", stopDemo);
-  app.querySelectorAll("th[data-k]").forEach(th => th.addEventListener("click", () => { const k = th.dataset.k; sortDir = sortKey === k ? -sortDir : (k === "name" ? 1 : -1); sortKey = k; render(); }));
+  const bindTableControl = (key, action) => app.querySelectorAll(`[data-${key}]`).forEach(el => el.addEventListener("click", () => {
+    const value = el.dataset[key];
+    const target = `[data-${key}="${CSS.escape(value)}"] button`;
+    action(value);
+    render();
+    app.querySelector(target)?.focus({preventScroll:true});
+    if (key === "test" && selTest !== null) document.getElementById("tdetail")?.scrollIntoView({behavior:"smooth", block:"start"});
+  }));
+  bindTableControl("k", k => { sortDir = sortKey === k ? -sortDir : (k === "name" ? 1 : -1); sortKey = k; });
   app.querySelectorAll("tbody tr[data-id]").forEach(tr => { const open = () => { sel = sel === tr.dataset.id ? null : tr.dataset.id; selTest = selQ = null; render(); if (sel) document.getElementById("detail")?.scrollIntoView({behavior:"smooth", block:"start"}); };
     tr.addEventListener("click", open); tr.addEventListener("keydown", e => { if (e.key === "Enter") open(); }); });
-  app.querySelectorAll("tr[data-hard]").forEach(tr => tr.addEventListener("click", () => { hardSel = hardSel === tr.dataset.hard ? null : tr.dataset.hard; render(); }));
-  app.querySelectorAll("[data-test]").forEach(b => b.addEventListener("click", () => { selTest = selTest === +b.dataset.test ? null : +b.dataset.test; selQ = null; render(); document.getElementById("tdetail")?.scrollIntoView({behavior:"smooth", block:"start"}); }));
+  bindTableControl("hard", id => { hardSel = hardSel === id ? null : id; });
+  bindTableControl("test", i => { selTest = selTest === +i ? null : +i; selQ = null; });
   app.querySelectorAll("[data-tq]").forEach(b => b.addEventListener("click", () => { selQ = selQ === +b.dataset.tq ? null : +b.dataset.tq; render(); document.getElementById("tq")?.scrollIntoView({behavior:"smooth", block:"nearest"}); }));
   typeset(app);
 }
@@ -288,7 +289,7 @@ function detail(u){
     ${["easy","medium","hard"].map(k => { const s = u.dif[w + k] || {n:0, c:0}; const p = pct(s.c, s.n);
       return `<div class="drow sm"><span>${DIFN[k]}</span>${meter(s.c, s.n)}<span class="num">${esc(s.n)} · <span class="${accCls(p)}">${esc(p == null ? "—" : p + "%")}</span></span></div>`; }).join("")}</div>`;
   const weak = Object.entries(u.top).filter(([, s]) => s.n >= 3).map(([k, s]) => [k, s, pct(s.c, s.n)]).sort((a, b) => a[2] - b[2]).slice(0, 6);
-  const mistakes = Object.entries(u.ans || {}).filter(([, r]) => !r.c && r.ts).sort((a, b) => b[1].ts - a[1].ts).slice(0, 8);
+  const mistakes = Object.entries(u.ans || {}).filter(([, r]) => !r.c && r.ts && !r.x).sort((a, b) => b[1].ts - a[1].ts).slice(0, 8);
   const allT = u.tests.reduce((a, x) => a + (x.t ? x.t.reduce((p, v) => p + v, 0) : 0), 0), allN = u.tests.reduce((a, x) => a + (x.t ? x.n : 0), 0);
   return `<section class="panel" id="detail">
     <div class="panel-head"><h2>${esc(u.name || "Без имени")}</h2><span class="muted">${esc(u.email)}</span></div>${u.broken ? `<p class="acc-bad" style="margin:0 0 10px">Запись повреждена и не может быть показана.</p>` : ""}
@@ -307,7 +308,7 @@ function detail(u){
     <div class="sub" style="margin-top:18px">Пробные тесты</div>
     ${u.tests.length ? `<div class="tablewrap"><table><thead><tr><th>Дата</th><th>Тест</th><th>Балл</th><th>Верно</th><th>Время</th><th></th></tr></thead><tbody>
       ${u.tests.map((x, i) => `<tr data-test="${i}" aria-selected="${selTest === i}"><td class="n">${esc(new Date(x.d).toLocaleString("ru", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"}))}</td><td>${esc(testName(x))}</td><td>${testScore(x)}</td>
-        <td class="n"><span class="${accCls(pct(x.s, x.n))}">${esc(x.s)}/${esc(x.n)}</span></td><td class="n">${x.t ? esc(fmtSec(x.t.reduce((a, b) => a + b, 0))) : "—"}</td><td>${x.q ? (selTest === i ? "▲" : "разбор ▼") : '<span class="muted">без деталей</span>'}</td></tr>`).join("")}
+        <td class="n"><span class="${accCls(pct(x.s, x.n))}">${esc(x.s)}/${esc(x.n)}</span></td><td class="n">${x.t ? esc(fmtSec(x.t.reduce((a, b) => a + b, 0))) : "—"}</td><td><button type="button" class="table-control${x.q ? "" : " muted"}" aria-expanded="${selTest === i}" aria-label="Разбор теста №${i + 1}">${x.q ? (selTest === i ? "▲" : "разбор ▼") : "без деталей"}</button></td></tr>`).join("")}
       </tbody></table></div><p class="muted" style="margin:8px 0 0;font-size:.8rem">Баллы считает браузер ученика по примерной шкале: это самопроверка, а не официальная оценка.</p>` : `<p class="muted" style="margin:0">Тестов пока не было.</p>`}
     ${selTest !== null && u.tests[selTest] ? testDetail(u.tests[selTest]) : ""}
   </section>`;

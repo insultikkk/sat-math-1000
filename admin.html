@@ -49,6 +49,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}
 th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
 th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;cursor:pointer;user-select:none}
 th[aria-sort]::after{content:" ↓";} th[aria-sort="ascending"]::after{content:" ↑"}
+.table-control{background:none;border:0;padding:0;text-align:inherit;letter-spacing:inherit;text-transform:inherit}
 tbody tr{cursor:pointer} tbody tr:hover{background:var(--soft)} tbody tr[aria-selected="true"]{background:var(--soft);box-shadow:inset 3px 0 0 var(--accent)}
 td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 .who{display:flex;flex-direction:column}.who small{color:var(--muted)}
@@ -114,6 +115,7 @@ svg.fig .t{fill:var(--ink);font:11px var(--f-body)}svg.fig .t.L{font-size:14px;f
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/contrib/auto-render.min.js" integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz" crossorigin="anonymous"></script>
 <script src="admin-data.js"></script>
+<script src="grid-grading.js"></script>
 <script src="admin.js"></script>
 </body>
 </html>

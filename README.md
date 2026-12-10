@@ -2,7 +2,7 @@
 
 **Сайт:** https://insultikkk.github.io/sat-math-1000/
 
-Бесплатный тренажёр для подготовки к цифровому SAT (Digital SAT). На сайте **2410 задач** с разборами на русском и английском, пробные тесты в формате Bluebook с баллами **200–800** за раздел и сохранение прогресса в аккаунте Google.
+Бесплатный тренажёр для подготовки к цифровому SAT (Digital SAT). На сайте **2650 задач** с разборами на русском и английском, пробные тесты в формате Bluebook с баллами **200–800** за раздел и сохранение прогресса в аккаунте Google.
 
 *English summary below.*
 
@@ -30,7 +30,7 @@
 ### Режим «Тест» — как в Bluebook
 | Режим | Состав | Время |
 |---|---|---|
-| Полный SAT | R&W: 2 модуля × 27 → перерыв 10 мин → Math: 2 модуля × 22 | ≈ 2 ч 14 мин |
+| Полный SAT | R&W: 2 модуля × 27 → перерыв 10 мин → Math: 2 модуля × 22 | 2 ч 14 мин на ответы, до 2 ч 24 мин с перерывом |
 | Только Math | 2 модуля × 22 вопроса | 2 × 35 мин |
 | Только Reading & Writing | 2 модуля × 27 вопросов | 2 × 32 мин |
 | Быстрый модуль | 1 модуль | 32–35 мин |
@@ -79,17 +79,19 @@ SAT® — товарный знак College Board. Проект не связа�
 
 ## Как устроено
 
-- **Фронтенд:** одна статическая HTML-страница на чистом JavaScript, без фреймворков. Формулы рисует [KaTeX](https://katex.org/), графики — встроенный SVG.
+- **Фронтенд:** статические HTML-страницы на чистом JavaScript, без фреймворков. Формулы рисует [KaTeX](https://katex.org/), графики — встроенный SVG.
 - **Хостинг:** GitHub Pages.
 - **Вход и база:** Firebase Authentication (Google) и Cloud Firestore. У каждого ученика один документ `users/{uid}`.
-- **Без входа** прогресс хранится только в браузере (localStorage). При входе сайт предлагает перенести его в аккаунт.
+- **Без входа** прогресс хранится только в браузере (localStorage). При входе сайт предлагает перенести его в аккаунт. Кнопка «Сбросить на этом устройстве» очищает только локальную копию: данные в аккаунте не удаляются и снова загрузятся при следующей синхронизации.
 
 | Файл | Что это |
 |---|---|
-| `index.html` | Сайт целиком: интерфейс и все задачи |
+| `index.html` | Стартовая страница со ссылками на тренировку и тесты |
+| `app.html` | Тренажёр, прогресс и банк из 2650 задач (2410 для практики и 240 для фиксированных пробников) |
 | `admin.html`, `admin.js` | Админ-панель |
 | `admin-data.js` | Банк задач для разборов в админке |
 | `admin-katex.css` | Стили формул для админки |
+| `grid-grading.js` | Общая проверка числовых ответов для тренажёра и админки |
 | `firestore.rules` | Правила доступа к базе (адрес администратора заменён на `ADMIN_EMAIL`) |
 
 ### Безопасность и данные
@@ -98,7 +100,13 @@ SAT® — товарный знак College Board. Проект не связа�
 - `firebaseConfig` в коде — это **публичный** веб-ключ Firebase. Так и задумано: доступ ограничивают правила Firestore, а не секретность ключа.
 - Админка считает данные из базы недоверенными: перед показом всё проверяется и экранируется. Внешние скрипты подключены с проверкой целостности (SRI), у админки строгая Content-Security-Policy.
 
+Перед публикацией правил откройте **Firebase Console → Firestore Database → Rules**, вставьте содержимое `firestore.rules` и замените `ADMIN_EMAIL` на подтверждённый адрес Google-аккаунта администратора. После этого нажмите **Publish**. Не сохраняйте личный адрес в публичном репозитории: в нём должен остаться шаблон.
+
 Как сообщить об уязвимости — в [SECURITY.md](SECURITY.md).
+
+### Локальная проверка
+
+Запустите `node --test verify.test.cjs` из корня проекта (Node.js 20 или новее, без установки зависимостей).
 
 ---
 
@@ -106,7 +114,7 @@ SAT® — товарный знак College Board. Проект не связа�
 
 **SAT Prep** is a free Digital SAT practice site: https://insultikkk.github.io/sat-math-1000/
 
-- **2410 original questions** (1250 Math, 1160 Reading & Writing) with explanations in English and Russian, including graph, table and diagram-based math and Bluebook-style passages (cross-text, literary, structure and purpose).
+- **2650 original questions** (2410 practice questions plus 240 fixed-test questions) with explanations in English and Russian, including graph, table and diagram-based math and Bluebook-style passages (cross-text, literary, structure and purpose).
 - **Bluebook-style practice tests:** full SAT, Math only, R&W only, or a quick module. Second modules are adaptive, and each section gets an approximate **200–800** score (400–1600 total).
 - Progress is synced with Google sign-in (Firebase), and a review is saved for every test.
 - An **admin dashboard** shows each student's score trend, activity, weak topics and a question-by-question review of every test.
