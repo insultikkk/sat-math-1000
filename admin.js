@@ -190,12 +190,15 @@ function meter(c, n){ return `<div class="meter"><i class="g" style="width:${n ?
 function isRight(m, a){
   if (a === null || a === undefined || a === "") return false;
   if (m.type === "mc") return a === m.ans;
-  const s = String(a).trim().replace(",", "."), f = s.match(/^(-?\d+)\/(\d+)$/);
-  const v = f ? (+f[2] ? +f[1] / +f[2] : NaN) : parseFloat(s);
-  if (!Number.isFinite(v)) return false;
-  if (Math.abs(v - m.ans) < 1e-9) return true;
-  const dp = f ? 0 : (s.split(".")[1] || "").length;
-  return dp >= 3 && Math.abs(v - m.ans) < Math.pow(10, -dp) * 1.01;
+  const t = String(a).trim().replace(/[\s$%]/g, "").replace(/[\u2212\u2013]/g, "-").replace(/^\+/, "");
+  return [t.replace(/,/g, ""), t.replace(",", ".")].some(s => {   // same rule as the trainer: thousands or decimal comma
+    const f = s.match(/^(-?\d+)\/(\d+)$/);
+    const v = f ? (+f[2] ? +f[1] / +f[2] : NaN) : /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? parseFloat(s) : NaN;
+    if (!Number.isFinite(v)) return false;
+    if (Math.abs(v - m.ans) < 1e-9) return true;
+    const dp = f ? 0 : (s.split(".")[1] || "").length;
+    return dp >= 3 && Math.abs(v - m.ans) < Math.pow(10, -dp) * 1.01;
+  });
 }
 const showAns = (m, a) => a === null || a === undefined || a === "" ? '<span class="muted">нет ответа</span>' : m.type === "mc" ? (isInt(a, 0, 3) ? LET[a] : "?") : esc(a);
 const rightAns = m => m.type === "mc" ? LET[m.ans] : esc(m.disp);
